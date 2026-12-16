@@ -1,0 +1,91 @@
+variant mergeC31/mega.so
+output_users=all state_users=0,17,34,51,68,85,102,119
+N=128 micro=32 streams=2 blocks=8 scratch=2752512 rounds=48 warmup=4 first_ms=22.60533
+output worst_mse=7.59830741189e-08 user=112 min_cos=0.999999511743 user=48
+state worst_mse=2.64055074952e-07 user=51 field=26 min_cos=0.999999821728 user=85 field=50
+frame=1 ms=22.23638
+output worst_mse=7.14831735641e-08 user=82 min_cos=0.999999456592 user=89
+state worst_mse=3.99519191459e-07 user=85 field=26 min_cos=0.999999842075 user=102 field=13
+frame=2 ms=22.26446
+output worst_mse=6.75843937662e-08 user=29 min_cos=0.99999944675 user=73
+state worst_mse=4.91060753027e-07 user=102 field=26 min_cos=0.999999840783 user=102 field=13
+ms avg=22.19368875 p50=22.18564 p95=22.26605 p99=22.57129 max=22.57129 over19.5=48
+exit 3
+variant nrA33/mega.so
+output_users=all state_users=0,17,34,51,68,85,102,119
+N=128 micro=32 streams=2 blocks=8 scratch=2752512 rounds=48 warmup=4 first_ms=21.96461
+output worst_mse=7.86525261014e-08 user=48 min_cos=0.999999432616 user=48
+state worst_mse=2.63815350048e-07 user=51 field=26 min_cos=0.999999822575 user=119 field=50
+frame=1 ms=21.97019
+output worst_mse=6.97158408728e-08 user=82 min_cos=0.999999472175 user=89
+state worst_mse=3.99524903434e-07 user=85 field=26 min_cos=0.99999984243 user=68 field=13
+frame=2 ms=21.97597
+output worst_mse=7.15727704563e-08 user=114 min_cos=0.999999429917 user=49
+state worst_mse=4.91330204591e-07 user=102 field=26 min_cos=0.999999840012 user=102 field=13
+ms avg=21.9110902083 p50=21.90397 p95=21.98961 p99=22.17819 max=22.17819 over19.5=48
+exit 3
+variant nrB33/mega.so
+output_users=all state_users=0,17,34,51,68,85,102,119
+N=128 micro=32 streams=2 blocks=8 scratch=2752512 rounds=48 warmup=4 first_ms=22.01608
+output worst_mse=7.79318582741e-08 user=27 min_cos=0.999999473232 user=48
+state worst_mse=2.63536601863e-07 user=51 field=26 min_cos=0.999999819959 user=119 field=50
+frame=1 ms=22.00239
+output worst_mse=7.13607674242e-08 user=82 min_cos=0.999999431783 user=106
+state worst_mse=3.99404646922e-07 user=85 field=26 min_cos=0.99999984166 user=102 field=13
+frame=2 ms=22.20671
+output worst_mse=6.82829364904e-08 user=49 min_cos=0.999999408547 user=49
+state worst_mse=4.913459777e-07 user=102 field=26 min_cos=0.99999983957 user=102 field=13
+ms avg=21.9336741667 p50=21.93433 p95=22.0065 p99=22.07616 max=22.07616 over19.5=48
+exit 3
+variant nrC33/mega.so
+output_users=all state_users=0,17,34,51,68,85,102,119
+N=128 micro=32 streams=2 blocks=8 scratch=2752512 rounds=48 warmup=4 first_ms=21.69285
+output worst_mse=8.04376780273e-08 user=48 min_cos=0.999999423046 user=48
+state worst_mse=2.63576747955e-07 user=85 field=26 min_cos=0.999999824189 user=119 field=50
+frame=1 ms=21.72909
+output worst_mse=7.66392566635e-08 user=82 min_cos=0.999999476567 user=22
+state worst_mse=3.99770288577e-07 user=85 field=26 min_cos=0.999999842218 user=68 field=13
+frame=2 ms=21.72604
+output worst_mse=7.44064198335e-08 user=86 min_cos=0.999999393095 user=86
+state worst_mse=4.91902694296e-07 user=102 field=26 min_cos=0.999999840076 user=102 field=13
+ms avg=21.6846785417 p50=21.6498 p95=21.90685 p99=22.032 max=22.032 over19.5=48
+exit 3
+variant nrD33/mega.so
+output_users=all state_users=0,17,34,51,68,85,102,119
+N=128 micro=32 streams=2 blocks=8 scratch=2752512 rounds=48 warmup=4 first_ms=20.8938
+output worst_mse=8.58849373987e-08 user=14 min_cos=0.999999461838 user=14
+state worst_mse=2.68058297293e-07 user=85 field=26 min_cos=0.999998504272 user=34 field=48
+frame=1 ms=20.87657
+output worst_mse=7.21765529537e-08 user=17 min_cos=0.999999444493 user=106
+state worst_mse=4.10622561891e-07 user=17 field=29 min_cos=0.999998499206 user=34 field=48
+frame=2 ms=20.88553
+output worst_mse=7.20962438128e-08 user=90 min_cos=0.999999419561 user=49
+state worst_mse=5.1024934739e-07 user=0 field=29 min_cos=0.999998479342 user=17 field=1
+ms avg=20.8267302083 p50=20.82137 p95=20.87677 p99=20.89135 max=20.89135 over19.5=48
+exit 3
+variant nrE33/mega.so
+output_users=all state_users=0,17,34,51,68,85,102,119
+N=128 micro=32 streams=2 blocks=8 scratch=2752512 rounds=48 warmup=4 first_ms=21.60161
+output worst_mse=7.55824766901e-08 user=27 min_cos=0.999999492037 user=48
+state worst_mse=2.63576747955e-07 user=85 field=26 min_cos=0.999999822237 user=119 field=50
+frame=1 ms=21.60684
+output worst_mse=7.87654277614e-08 user=70 min_cos=0.999999420694 user=14
+state worst_mse=3.99770941028e-07 user=85 field=26 min_cos=0.999999842169 user=102 field=13
+frame=2 ms=21.58842
+output worst_mse=7.2638794623e-08 user=86 min_cos=0.999999406866 user=86
+state worst_mse=4.91799674235e-07 user=102 field=26 min_cos=0.999999839868 user=102 field=13
+ms avg=21.5599035417 p50=21.55898 p95=21.63694 p99=21.67191 max=21.67191 over19.5=48
+exit 3
+variant mergeC31/mega.so
+output_users=all state_users=0,17,34,51,68,85,102,119
+N=128 micro=32 streams=2 blocks=8 scratch=2752512 rounds=48 warmup=4 first_ms=22.28135
+output worst_mse=7.59830741189e-08 user=112 min_cos=0.999999511743 user=48
+state worst_mse=2.64055074952e-07 user=51 field=26 min_cos=0.999999821728 user=85 field=50
+frame=1 ms=22.26315
+output worst_mse=7.14831735641e-08 user=82 min_cos=0.999999456592 user=89
+state worst_mse=3.99519191459e-07 user=85 field=26 min_cos=0.999999842075 user=102 field=13
+frame=2 ms=22.23471
+output worst_mse=6.75843937662e-08 user=29 min_cos=0.99999944675 user=73
+state worst_mse=4.91060753027e-07 user=102 field=26 min_cos=0.999999840783 user=102 field=13
+ms avg=22.1789627083 p50=22.17808 p95=22.23047 p99=22.24769 max=22.24769 over19.5=48
+exit 3

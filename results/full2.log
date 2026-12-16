@@ -1,0 +1,194 @@
+edge=0 partitions=2,
+N=2 micro=2 streams=1 blocks=8 scratch=2752512 rounds=5 warmup=5 first_ms=1.87307
+output worst_mse=5.73517404901e-08 user=1 min_cos=0.999999584721 user=1
+state worst_mse=2.62221184483e-07 user=0 field=26 min_cos=0.999998481304 user=0 field=14
+frame=1 ms=1.89439
+output worst_mse=6.12122820673e-08 user=1 min_cos=0.999999548733 user=1
+state worst_mse=4.31779835353e-07 user=0 field=29 min_cos=0.999998415256 user=0 field=14
+frame=2 ms=1.85435
+output worst_mse=6.08573271216e-08 user=0 min_cos=0.999999551232 user=0
+state worst_mse=5.21498592056e-07 user=0 field=29 min_cos=0.9999984332 user=1 field=14
+frame=3 ms=1.83761
+output worst_mse=7.40385289576e-08 user=1 min_cos=0.999999421711 user=1
+state worst_mse=6.61040090026e-07 user=1 field=27 min_cos=0.999998445185 user=1 field=14
+frame=4 ms=1.83935
+output worst_mse=6.10611556306e-08 user=1 min_cos=0.999999447629 user=0
+state worst_mse=7.10499434206e-07 user=1 field=27 min_cos=0.999998352461 user=0 field=14
+frame=5 ms=1.81463
+output worst_mse=6.22245288703e-08 user=0 min_cos=0.999999475197 user=1
+state worst_mse=8.256095607e-07 user=1 field=17 min_cos=0.99999833364 user=0 field=14
+frame=6 ms=1.82102
+output worst_mse=5.73757992918e-08 user=0 min_cos=0.99999948747 user=0
+state worst_mse=9.57643827152e-07 user=0 field=17 min_cos=0.999998303735 user=0 field=14
+frame=7 ms=1.84529
+output worst_mse=6.68973977351e-08 user=0 min_cos=0.999999432236 user=1
+state worst_mse=1.04930087502e-06 user=0 field=17 min_cos=0.999998258129 user=0 field=14
+frame=8 ms=1.81422
+output worst_mse=6.35041124488e-08 user=1 min_cos=0.999999318886 user=1
+state worst_mse=1.11235133733e-06 user=1 field=17 min_cos=0.999998257757 user=1 field=14
+frame=9 ms=1.80891
+output worst_mse=6.24885926807e-08 user=0 min_cos=0.999999470113 user=1
+state worst_mse=1.17480559737e-06 user=0 field=17 min_cos=0.99999821149 user=1 field=14
+frame=10 ms=1.82985
+output worst_mse=6.09427608772e-08 user=0 min_cos=0.999999426041 user=0
+state worst_mse=1.22784285534e-06 user=1 field=39 min_cos=0.999998233385 user=0 field=14
+frame=11 ms=1.8115
+output worst_mse=6.91216347191e-08 user=1 min_cos=0.99999929167 user=1
+state worst_mse=1.31118647887e-06 user=1 field=39 min_cos=0.999998139355 user=1 field=14
+frame=12 ms=1.80542
+output worst_mse=6.55381844141e-08 user=0 min_cos=0.999999395096 user=0
+state worst_mse=1.37861226609e-06 user=1 field=39 min_cos=0.999998136191 user=1 field=14
+frame=13 ms=1.80948
+output worst_mse=6.51755388953e-08 user=0 min_cos=0.999999441216 user=0
+state worst_mse=1.47610624109e-06 user=0 field=39 min_cos=0.99999812421 user=1 field=14
+frame=14 ms=1.81396
+output worst_mse=7.17096500373e-08 user=0 min_cos=0.999999373399 user=0
+state worst_mse=1.50658356746e-06 user=0 field=39 min_cos=0.999998158408 user=1 field=14
+frame=15 ms=1.82996
+output worst_mse=6.42826058136e-08 user=1 min_cos=0.999999436064 user=1
+state worst_mse=1.58328369357e-06 user=0 field=39 min_cos=0.999998082833 user=1 field=14
+frame=16 ms=1.79799
+output worst_mse=6.62748056924e-08 user=1 min_cos=0.999999444467 user=1
+state worst_mse=1.73834266761e-06 user=1 field=39 min_cos=0.99999809299 user=1 field=14
+frame=17 ms=1.78488
+output worst_mse=6.30223094265e-08 user=1 min_cos=0.999999433321 user=0
+state worst_mse=1.75866085924e-06 user=1 field=39 min_cos=0.999998037558 user=1 field=17
+frame=18 ms=1.80451
+output worst_mse=6.71962845189e-08 user=1 min_cos=0.999999328983 user=1
+state worst_mse=1.8114780115e-06 user=0 field=39 min_cos=0.999997977411 user=1 field=17
+frame=19 ms=1.79981
+output worst_mse=7.46028204815e-08 user=1 min_cos=0.999999385063 user=1
+state worst_mse=1.85657206764e-06 user=0 field=39 min_cos=0.999997964273 user=0 field=17
+frame=20 ms=1.79691
+output worst_mse=5.8552265828e-08 user=1 min_cos=0.9999994059 user=1
+state worst_mse=1.90520420339e-06 user=1 field=39 min_cos=0.999997956342 user=1 field=17
+frame=21 ms=1.79433
+output worst_mse=6.33179483592e-08 user=0 min_cos=0.999999416384 user=0
+state worst_mse=2.01556122813e-06 user=1 field=39 min_cos=0.999997894681 user=1 field=17
+frame=22 ms=1.79352
+output worst_mse=7.4334368545e-08 user=0 min_cos=0.99999930468 user=0
+state worst_mse=2.19745085184e-06 user=1 field=39 min_cos=0.999997877182 user=1 field=17
+frame=23 ms=1.80274
+output worst_mse=6.59584683514e-08 user=1 min_cos=0.999999392252 user=1
+state worst_mse=2.23126435744e-06 user=1 field=39 min_cos=0.999997891334 user=1 field=17
+frame=24 ms=1.78674
+output worst_mse=7.82570092967e-08 user=1 min_cos=0.999999247663 user=0
+state worst_mse=2.19528991266e-06 user=1 field=39 min_cos=0.999997879542 user=1 field=17
+frame=25 ms=1.81123
+output worst_mse=6.94401014106e-08 user=1 min_cos=0.99999933771 user=1
+state worst_mse=2.19053149817e-06 user=1 field=39 min_cos=0.999997908611 user=1 field=17
+frame=26 ms=1.81949
+output worst_mse=6.64562656325e-08 user=0 min_cos=0.999999397482 user=0
+state worst_mse=2.18763721459e-06 user=0 field=39 min_cos=0.999997810724 user=1 field=17
+frame=27 ms=1.81678
+output worst_mse=5.73929096507e-08 user=0 min_cos=0.999999497543 user=0
+state worst_mse=2.30318401978e-06 user=0 field=39 min_cos=0.999997790473 user=1 field=17
+frame=28 ms=1.79421
+output worst_mse=7.8962169713e-08 user=1 min_cos=0.999999280639 user=1
+state worst_mse=2.43128807772e-06 user=0 field=39 min_cos=0.999997793733 user=1 field=17
+frame=29 ms=1.79314
+output worst_mse=6.3070742758e-08 user=1 min_cos=0.999999399993 user=1
+state worst_mse=2.4642376851e-06 user=0 field=39 min_cos=0.999997811166 user=1 field=17
+frame=30 ms=1.79353
+output worst_mse=6.51399044178e-08 user=1 min_cos=0.99999937949 user=1
+state worst_mse=2.63505717238e-06 user=1 field=39 min_cos=0.999997812344 user=1 field=17
+frame=31 ms=1.81951
+output worst_mse=7.4479503182e-08 user=1 min_cos=0.999999384947 user=1
+state worst_mse=2.76619357445e-06 user=0 field=39 min_cos=0.999997758867 user=0 field=17
+frame=32 ms=1.81232
+output worst_mse=5.79936597608e-08 user=0 min_cos=0.999999416812 user=0
+state worst_mse=2.81326003912e-06 user=1 field=39 min_cos=0.999997830403 user=1 field=17
+frame=33 ms=1.81494
+output worst_mse=7.094806079e-08 user=1 min_cos=0.999999322158 user=1
+state worst_mse=2.92441489947e-06 user=1 field=39 min_cos=0.999997776735 user=1 field=17
+frame=34 ms=1.79935
+output worst_mse=7.17209886607e-08 user=0 min_cos=0.999999395325 user=0
+state worst_mse=2.92301846254e-06 user=1 field=39 min_cos=0.999997722274 user=1 field=17
+frame=35 ms=1.80312
+output worst_mse=6.28745637295e-08 user=1 min_cos=0.999999462351 user=1
+state worst_mse=3.03721301877e-06 user=1 field=39 min_cos=0.999997716623 user=0 field=38
+frame=36 ms=1.81724
+output worst_mse=6.63179597976e-08 user=0 min_cos=0.999999376948 user=1
+state worst_mse=2.96247587494e-06 user=0 field=39 min_cos=0.999997702224 user=0 field=38
+frame=37 ms=1.81257
+output worst_mse=6.82461221018e-08 user=0 min_cos=0.999999390403 user=0
+state worst_mse=2.9629753009e-06 user=1 field=39 min_cos=0.999997710387 user=1 field=17
+frame=38 ms=1.82004
+output worst_mse=6.73332774716e-08 user=1 min_cos=0.999999369831 user=0
+state worst_mse=3.31779025691e-06 user=0 field=39 min_cos=0.999997585407 user=0 field=39
+frame=39 ms=1.80056
+output worst_mse=7.82820696446e-08 user=0 min_cos=0.999999252956 user=0
+state worst_mse=3.07608225383e-06 user=0 field=39 min_cos=0.999997555612 user=0 field=38
+frame=40 ms=1.80797
+output worst_mse=6.1993841535e-08 user=1 min_cos=0.999999489316 user=0
+state worst_mse=3.29754928667e-06 user=0 field=39 min_cos=0.999997429253 user=0 field=38
+frame=41 ms=1.81271
+output worst_mse=6.14485249761e-08 user=0 min_cos=0.999999363885 user=0
+state worst_mse=3.33629703912e-06 user=0 field=39 min_cos=0.999997452884 user=0 field=38
+frame=42 ms=1.80696
+output worst_mse=6.99324636069e-08 user=0 min_cos=0.999999427327 user=0
+state worst_mse=3.4712610523e-06 user=0 field=39 min_cos=0.999997305438 user=0 field=38
+frame=43 ms=1.79705
+output worst_mse=5.86097892238e-08 user=0 min_cos=0.999999494509 user=0
+state worst_mse=3.57074041641e-06 user=0 field=39 min_cos=0.999997195769 user=0 field=38
+frame=44 ms=1.80889
+output worst_mse=6.99576765306e-08 user=0 min_cos=0.999999369073 user=0
+state worst_mse=3.74139749285e-06 user=0 field=39 min_cos=0.999996942884 user=0 field=38
+frame=45 ms=1.8112
+output worst_mse=6.79359472534e-08 user=0 min_cos=0.999999301986 user=0
+state worst_mse=3.58226547766e-06 user=0 field=39 min_cos=0.999996763711 user=0 field=38
+frame=46 ms=1.81101
+output worst_mse=6.17393807818e-08 user=1 min_cos=0.999999403015 user=0
+state worst_mse=3.67786183517e-06 user=0 field=39 min_cos=0.999996866282 user=1 field=38
+frame=47 ms=1.80685
+output worst_mse=6.38204666019e-08 user=1 min_cos=0.999999489116 user=1
+state worst_mse=3.8406217782e-06 user=0 field=39 min_cos=0.999996772807 user=1 field=38
+frame=48 ms=1.8132
+output worst_mse=6.4042414209e-08 user=1 min_cos=0.999999393117 user=1
+state worst_mse=3.69488555205e-06 user=0 field=39 min_cos=0.999996793534 user=1 field=38
+frame=49 ms=1.80201
+output worst_mse=6.91495221826e-08 user=0 min_cos=0.999999353158 user=1
+state worst_mse=3.48139617181e-06 user=1 field=39 min_cos=0.999996833412 user=1 field=38
+frame=50 ms=1.80489
+output worst_mse=7.72910585882e-08 user=1 min_cos=0.999999337603 user=1
+state worst_mse=3.52285262449e-06 user=0 field=39 min_cos=0.999996824789 user=0 field=38
+frame=51 ms=1.81663
+output worst_mse=7.47400453322e-08 user=1 min_cos=0.999999370127 user=1
+state worst_mse=3.34759030874e-06 user=0 field=39 min_cos=0.999996616634 user=0 field=38
+frame=52 ms=1.82443
+output worst_mse=6.25338379295e-08 user=1 min_cos=0.999999445509 user=0
+state worst_mse=3.26647867611e-06 user=0 field=39 min_cos=0.99999646293 user=1 field=38
+frame=53 ms=1.80655
+output worst_mse=7.11385375207e-08 user=1 min_cos=0.999999365973 user=1
+state worst_mse=3.48782498928e-06 user=0 field=39 min_cos=0.999996492062 user=1 field=38
+frame=54 ms=1.81067
+output worst_mse=6.3507727216e-08 user=1 min_cos=0.999999442352 user=0
+state worst_mse=3.63337962049e-06 user=0 field=39 min_cos=0.999996330842 user=1 field=38
+frame=55 ms=1.81437
+output worst_mse=7.17242628408e-08 user=1 min_cos=0.999999317089 user=1
+state worst_mse=3.58364920523e-06 user=1 field=39 min_cos=0.999996086197 user=1 field=38
+frame=56 ms=1.80616
+output worst_mse=6.35716788434e-08 user=0 min_cos=0.999999385777 user=0
+state worst_mse=3.87012515675e-06 user=0 field=39 min_cos=0.999996178529 user=1 field=38
+frame=57 ms=1.808
+output worst_mse=6.62610992245e-08 user=1 min_cos=0.999999342127 user=1
+state worst_mse=3.88381104852e-06 user=0 field=39 min_cos=0.999996140568 user=1 field=38
+frame=58 ms=1.81991
+output worst_mse=6.54057038747e-08 user=1 min_cos=0.999999394693 user=1
+state worst_mse=3.95876731733e-06 user=0 field=39 min_cos=0.999996126402 user=1 field=38
+frame=59 ms=1.82331
+output worst_mse=6.4806825439e-08 user=0 min_cos=0.999999426943 user=0
+state worst_mse=3.73671715642e-06 user=0 field=39 min_cos=0.999995831791 user=0 field=38
+frame=60 ms=1.81424
+output worst_mse=6.38402971581e-08 user=1 min_cos=0.999999348063 user=1
+state worst_mse=3.70034244298e-06 user=1 field=39 min_cos=0.999995707353 user=0 field=38
+frame=61 ms=1.81712
+output worst_mse=6.77881760479e-08 user=1 min_cos=0.999999354304 user=1
+state worst_mse=3.66456192385e-06 user=1 field=39 min_cos=0.999995454515 user=0 field=38
+frame=62 ms=1.82803
+output worst_mse=6.90511322668e-08 user=0 min_cos=0.999999235901 user=0
+state worst_mse=3.81937664268e-06 user=1 field=39 min_cos=0.999995504335 user=0 field=38
+frame=63 ms=1.82333
+output worst_mse=6.90062028482e-08 user=0 min_cos=0.9999993541 user=0
+state worst_mse=3.70584635584e-06 user=1 field=39 min_cos=0.99999543112 user=0 field=38
+ms avg=1.704212 p50=1.70473 p95=1.70907 p99=1.70907 max=1.70907 over19.5=0

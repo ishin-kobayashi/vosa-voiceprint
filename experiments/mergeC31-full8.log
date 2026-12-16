@@ -1,0 +1,50 @@
+edge=0 partitions=8,
+N=8 micro=8 streams=1 blocks=8 scratch=2752512 rounds=5 warmup=5 first_ms=2.16254
+output worst_mse=6.74531061829e-06 user=7 min_cos=0.999999552662 user=2
+state worst_mse=2.66331754367e-06 user=7 field=26 min_cos=0.99999981329 user=1 field=40
+frame=1 ms=2.21293
+output worst_mse=6.79288106589e-06 user=7 min_cos=0.999999519246 user=2
+state worst_mse=3.88073282909e-06 user=7 field=26 min_cos=0.999999821632 user=0 field=50
+frame=2 ms=2.1659
+output worst_mse=6.75765467251e-06 user=7 min_cos=0.999999558262 user=2
+state worst_mse=4.61609451446e-06 user=7 field=26 min_cos=0.999999848727 user=0 field=50
+frame=3 ms=2.16986
+output worst_mse=8.40856942067e-06 user=7 min_cos=0.99999943133 user=2
+state worst_mse=5.15557890439e-06 user=7 field=26 min_cos=0.999999806584 user=6 field=13
+frame=4 ms=2.18832
+output worst_mse=6.70472556144e-06 user=7 min_cos=0.999999454766 user=0
+state worst_mse=2.96002464949e-06 user=7 field=26 min_cos=0.999999799699 user=6 field=13
+frame=5 ms=2.22552
+output worst_mse=5.6047534477e-06 user=7 min_cos=0.999999306806 user=0
+state worst_mse=2.14518663432e-06 user=7 field=27 min_cos=0.999999796026 user=6 field=13
+frame=6 ms=2.19755
+output worst_mse=7.05277599951e-06 user=7 min_cos=0.999999455555 user=0
+state worst_mse=1.93085188951e-06 user=7 field=27 min_cos=0.999999799984 user=1 field=13
+frame=7 ms=2.18331
+output worst_mse=6.91694314469e-06 user=7 min_cos=0.999999387061 user=0
+state worst_mse=1.63141730435e-06 user=7 field=27 min_cos=0.999999788402 user=1 field=13
+frame=8 ms=2.21304
+output worst_mse=6.03351243946e-06 user=7 min_cos=0.999999430431 user=1
+state worst_mse=1.25708550111e-06 user=7 field=26 min_cos=0.999999784015 user=1 field=13
+frame=9 ms=2.18433
+output worst_mse=6.42016243221e-06 user=7 min_cos=0.999999396294 user=0
+state worst_mse=1.13908567973e-06 user=7 field=26 min_cos=0.999999782497 user=1 field=13
+frame=10 ms=2.20519
+output worst_mse=6.79260254203e-06 user=7 min_cos=0.999999433924 user=0
+state worst_mse=1.03016405956e-06 user=7 field=26 min_cos=0.999999780179 user=1 field=13
+frame=11 ms=2.1857
+output worst_mse=5.70564623667e-06 user=7 min_cos=0.999999410238 user=0
+state worst_mse=9.33499004897e-07 user=7 field=26 min_cos=0.999999781501 user=1 field=13
+frame=12 ms=2.18921
+output worst_mse=6.94348067863e-06 user=7 min_cos=0.999999422277 user=2
+state worst_mse=8.61279705048e-07 user=7 field=26 min_cos=0.999999781271 user=1 field=13
+frame=13 ms=2.18773
+output worst_mse=5.85946512015e-06 user=7 min_cos=0.999999422727 user=3
+state worst_mse=7.98655377978e-07 user=7 field=26 min_cos=0.999999776904 user=1 field=13
+frame=14 ms=2.18645
+output worst_mse=6.77840978152e-06 user=7 min_cos=0.999999479583 user=1
+state worst_mse=7.55058907827e-07 user=7 field=26 min_cos=0.999999780713 user=1 field=13
+frame=15 ms=2.20523
+output worst_mse=5.24930762799e-06 user=7 min_cos=0.999999403311 user=0
+state worst_mse=7.24383476145e-07 user=7 field=26 min_cos=0.999999779429 user=1 field=13
+ms avg=2.059748 p50=2.06327 p95=2.06797 p99=2.06797 max=2.06797 over19.5=0

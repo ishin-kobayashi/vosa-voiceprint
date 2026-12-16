@@ -1,0 +1,11 @@
+edge=8 partitions=8,56,56,8,
+N=128 micro=56 streams=2 blocks=8 scratch=2752512 rounds=1000 warmup=5 first_ms=22.19437
+output worst_mse=7.59830741189e-08 user=112 min_cos=0.999999511743 user=48
+state worst_mse=2.81473915536e-07 user=105 field=26 min_cos=0.999999790194 user=64 field=13
+frame=1 ms=22.19108
+output worst_mse=7.14831735641e-08 user=82 min_cos=0.999999456592 user=89
+state worst_mse=4.16508249976e-07 user=49 field=26 min_cos=0.999999793744 user=64 field=13
+frame=2 ms=22.21468
+output worst_mse=6.75843937662e-08 user=29 min_cos=0.99999944675 user=73
+state worst_mse=5.05813215174e-07 user=49 field=26 min_cos=0.999999793669 user=64 field=13
+ms avg=22.0379518 p50=22.02987 p95=22.07894 p99=22.21177 max=25.16634 over19.5=1000
