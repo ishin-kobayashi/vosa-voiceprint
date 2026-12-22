@@ -1,0 +1,1139 @@
+[
+ {
+  "op": "VosaNative",
+  "input_desc": [
+   {
+    "name": "in0",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in1",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in2",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in3",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in4",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in5",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in6",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in7",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in8",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in9",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in10",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in11",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in12",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in13",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in14",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in15",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in16",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in17",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in18",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in19",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in20",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in21",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in22",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in23",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in24",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in25",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in26",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in27",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in28",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in29",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in30",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in31",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in32",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in33",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in34",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in35",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in36",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in37",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in38",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in39",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in40",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in41",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in42",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in43",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in44",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in45",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in46",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in47",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in48",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in49",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in50",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in51",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in52",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in53",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in54",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in55",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in56",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "in57",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "plan",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "int32"
+    ]
+   }
+  ],
+  "output_desc": [
+   {
+    "name": "out0",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out1",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out2",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out3",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out4",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out5",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out6",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out7",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out8",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out9",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out10",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out11",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out12",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out13",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out14",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out15",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out16",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out17",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out18",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out19",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out20",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out21",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out22",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out23",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out24",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out25",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out26",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out27",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out28",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out29",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out30",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out31",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out32",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out33",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out34",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out35",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out36",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out37",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out38",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out39",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out40",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out41",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out42",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out43",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out44",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out45",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out46",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out47",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out48",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out49",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out50",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out51",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out52",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   },
+   {
+    "name": "out53",
+    "param_type": "required",
+    "format": [
+     "ND"
+    ],
+    "type": [
+     "float"
+    ]
+   }
+  ]
+ }
+]
