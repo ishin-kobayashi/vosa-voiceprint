@@ -45,6 +45,14 @@ bash convert.sh models/vosa128.onnx
 
 LITE 根目录应有 tools/converter 和 runtime。脚本临时编译 parser.cpp，在 Lite 注册 VosaStable 节点、输入输出端口和形状推导，通过 `converter_lite --fmk=ONNX --device=Ascend --saveType=MINDIR` 生成 models/vosa128.mindir。无需运行 ATC 或提供中间 OM 文件。Lite 在转换进程内调用 Ascend 后端编译。CANN 侧的 ONNX 注册本身无法替代 Lite 的节点解析器。转换完成后临时插件和配置自动清除。
 
+在 310P3、CANN 9.2.1 和 MindSpore Lite 2.11.0 上，脚本默认在转换进程中启用 `-O3` 和 AI Core 掩码优化，并隔离编译缓存。已有 VosaStable ONNX 可以直接重新转换，无需重新安装 OPP。输出仍为同名 `.mindir`，需要保留旧模型时请先备份。推理时无需设置编译变量。
+
+本版本 B64 可选用以下命令检查 MindIR 内嵌的设备代码。检查需要 Python 3 和 CANN 的 `llvm-objdump`，仅用于验证当前源码和工具链下实测的 1,760 条静态 MOVEMASK 指令。其他批次或版本的指令数可能不同，因此默认关闭计数检查。检查失败会返回非零状态，生成的文件仍在原路径。
+
+```bash
+VOSA_VERIFY_MASK=1 bash convert.sh models/vosa64.onnx
+```
+
 2.11.0 实测会打印找不到内置 OpAdapter 的警告，随后仍可通过自定义算子路径完成转换。请以退出状态、CONVERT RESULT SUCCESS 和实际推理为准。不要额外指定 outputDataFormat，实测强制覆盖会使多输出形状推导失败。
 
 ## 4. 在卡 0 上直接推理
