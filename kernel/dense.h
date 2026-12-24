@@ -6,10 +6,10 @@ template<int J> __aicore__ __attribute__((noinline)) void dense(int z,int x,int 
  GlobalTensor<half> B,R;B.SetGlobalBuffer((__gm__ half*)ptr(w).GetPhyAddr());R.SetGlobalBuffer((__gm__ half*)ptr(lo).GetPhyAddr());
  auto fp=buf[32768].ReinterpretCast<half>();L t=buf[48128],bb=buf[62528];
  DataCopy(b1,B,K*48);DataCopy(b1[K*48],R,K*48);DataCopy(bb,ptr(b),48);
- if(J==5){DataCopy(buf,ptr(args[0]),24576);DataCopy(buf[24576],ptr(args[4]),6144);}
+ if(J==5){slide4(args[4]);}
  else for(int j=0;j<J;j++)DataCopy(buf[j*6144],ptr(J==1?x:args[j]),6144);
  DW(MTE2_V);
- if(J==5){DW(MTE2_MTE3);DataCopy(ptr(args[1]),buf[6144],24576);}
+ 
  Cast(fp,buf,RoundMode::CAST_NONE,D);DW(V_MTE3);
  for(int j=0;j<J*3;j++)DataCopy(a1[j*2048],fp[(j/3)*6144+j%3*16],DataCopyParams{128,1,2,0});
  DW(MTE3_V);

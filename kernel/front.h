@@ -1,6 +1,6 @@
 AI void front(G z,G x,G state,G next,G second){
     L raw=buf,st=buf[4352],mag=buf[5504],tmp=buf[6800],spec=buf[8200],dest=buf[11000];
-    DataCopy(raw,x,4224);DataCopy(st,state,1056);SYNC;
+    SYNC;
     for(int t=0;t<2;t++){
         L re=buf[14000],im=buf[15504];
         DataCopy(re,raw[t*264],DataCopyParams{4,33,99,0});
@@ -19,5 +19,5 @@ AI void front(G z,G x,G state,G next,G second){
         if(t)DataCopy(second,dest,2048);else DataCopy(z,dest,2048);
         SYNC;
     }
-    DataCopy(next,st,1056);SYNC;
+    SYNC;
 }

@@ -1,6 +1,6 @@
 [
  {
-  "op": "VosaNative",
+  "op": "VosaStable",
   "input_desc": [
    {
     "name": "in0",

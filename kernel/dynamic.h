@@ -1,7 +1,32 @@
+G rawInput;
 int post=0;
 int inputs=0,args[5];
 #include "corr2.h"
 #define DW(e) do{SetFlag<HardEvent::e>(EVENT_ID3);WaitFlag<HardEvent::e>(EVENT_ID3);}while(0)
+G ci,co;
+__aicore__ __attribute__((noinline)) void slide4(int addr){
+    L raw=buf,src=buf[30720],tail=buf[55296];
+    DataCopy(src,ci,24576);DataCopy(buf[24576],ptr(addr),6144);
+    DW(MTE2_V);DW(MTE2_MTE3);
+    DataCopy(co,src[128],DataCopyParams{48,48,16,16});
+    for(int i=0;i<48;i+=16){
+        uint64_t dst[16],from[16];
+        for(int j=0;j<16;j++){
+            from[j]=(uint64_t)src.GetPhyAddr()+4*(i+j)*512;
+            dst[j]=(uint64_t)raw.GetPhyAddr()+4*(i+j/2*48+j%2*8);
+        }
+        TransDataTo5HD<float>(dst,from,{false,false,64,48,1});
+    }
+    for(int i=0;i<48;i+=8){
+        uint64_t dst[16],from[16];
+        for(int j=0;j<16;j++){
+            from[j]=(uint64_t)buf[24576].GetPhyAddr()+4*(j*48+i);
+            dst[j]=(uint64_t)tail.GetPhyAddr()+4*((i+j/2)*128+j%2*8);
+        }
+        TransDataTo5HD<float>(dst,from,{false,false,8,2,96});
+    }
+    DW(V_MTE3);DataCopy(co[384],tail,DataCopyParams{48,16,0,48});DW(MTE3_V);V;
+}
 #include "dense.h"
 int pitch=0;
 AI void cube(G z,G x,G w,G bias,int m,int k,int n,bool slide){
@@ -21,8 +46,8 @@ AI void cube(G z,G x,G w,G bias,int m,int k,int n,bool slide){
         
         if(inputs){
             if(inputs==5){
-                DataCopy(raw,ptr(args[0]),24576);DataCopy(raw[24576],ptr(args[4]),6144);
-                DW(MTE2_MTE3);DataCopy(ptr(args[1]),raw[6144],24576);
+                slide4(args[4]);
+                
             }else for(int l=0;l<inputs;++l) DataCopy(raw[l*h*48],ptr(args[l])[r*48],h*48);
             DW(MTE2_V);Cast(fp,raw,RoundMode::CAST_NONE,h*K);DW(V_MTE3);
             for(int j=0;j<K/16;j++)DataCopy(a1[j*16*M],fp[(j/3)*h*48+(j%3)*16],DataCopyParams{(uint16_t)M,1,2,0});
@@ -116,8 +141,8 @@ __aicore__ __attribute__((noinline)) void shape(int z0,int x0,int w0,int b0){
         
         if(inputs){
             if(inputs==5){
-                DataCopy(raw,ptr(args[0]),24576);DataCopy(raw[24576],ptr(args[4]),6144);
-                DW(MTE2_MTE3);DataCopy(ptr(args[1]),raw[6144],24576);
+                slide4(args[4]);
+                
             }else for(int l=0;l<(inputs==3?2:inputs);++l) DataCopy(raw[l*h*48],ptr(args[l])[r*48],h*48);
             if(inputs==3)Cast(fp[12288],raw[12288+r*48],RoundMode::CAST_NONE,6144);
             DW(MTE2_V);Cast(fp,raw,RoundMode::CAST_NONE,inputs==3?12288:h*K);DW(V_MTE3);
@@ -714,7 +739,7 @@ int left=0,right=0;
 __aicore__ __attribute__((noinline)) void finishMask(int frame,int z){
     L d=buf[33000],m=buf[40000],t=buf[41024],b=buf[42048],c=buf[43072],spec=buf[44128];
     
-    DataCopy(spec,ptr(67108864+264*frame),256);DataCopy(spec[256],ptr(67109392+264*frame),256);
+    DataCopy(spec,rawInput[264*frame-7*frame],256);DataCopy(spec[256],rawInput[514+257*frame],256);
     
     L a=buf,v=buf[12288],w=buf[31000],bias=buf[31200];
     DataCopy(w,ptr(337369976),96);DataCopy(bias,ptr(337370360),8);

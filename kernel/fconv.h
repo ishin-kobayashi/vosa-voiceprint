@@ -21,6 +21,11 @@ AI void fconv(G z,G x,G weight,G ln,G bias,G alpha,int lo=0){
         DataCopy(low1,low,11520);
         SetFlag<HardEvent::MTE2_MTE1>(EVENT_ID4);
     }
+    if(secondF){
+       FWAIT(MTE1_MTE2);GlobalTensor<half> wp;wp.SetGlobalBuffer((__gm__ half*)ptr(pre0).GetPhyAddr());
+       LocalTensor<half> dst(TPosition::B1,65536,59904);
+       DataCopy(dst,wp,59904);
+    }
     if(!secondF){SetFlag<HardEvent::MTE2_V>(EVENT_ID1);
        GlobalTensor<half> bn,fn;
        bn.SetGlobalBuffer((__gm__ half*)ptr(bnext).GetPhyAddr());
@@ -93,6 +98,7 @@ AI void fconv(G z,G x,G weight,G ln,G bias,G alpha,int lo=0){
         par.cmatrixInitVal=false;Mmad(acc,a2,b2[11520],par);FWAIT(M_V);
         DataCopyEnhancedParams ep0;ep0.blockMode=BlockMode::BLOCK_MODE_MATRIX;DataCopy(u,acc,DataCopyParams{1,24,0,0},ep0);V;Muls(t,u,.0009765625f,6144);FWAIT(V_M);par.cmatrixInitVal=true;
     }
+    if(secondF&&externalH){FWAIT(MTE3_MTE2);FWAIT(V_MTE2);DataCopy(buf[38000],pref,12288);}
     Mmad(acc,a2,b2,par);FWAIT(M_V);
     DataCopyEnhancedParams ep;ep.blockMode=BlockMode::BLOCK_MODE_MATRIX;
     DataCopy(u,acc,DataCopyParams{1,24,0,0},ep);V;if(lo){Add(u,u,t,6144);V;}

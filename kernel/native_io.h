@@ -2,44 +2,17 @@
 #define IO_FN __aicore__ __attribute__((noinline)) void
 // 310P DMA requires 32-byte transfers. The last transfer overlaps seven
 // identical words; never touch the next request or bytes past this tensor.
-IO_FN spectrum(GM_ADDR ptr0,int row,int pos,int count,bool reverse){
-    G external,internal;
-    external.SetGlobalBuffer((__gm__ float*)ptr0+row*count*257);
-    internal.SetGlobalBuffer((count==4?base[1]:base[reverse?4:2])+pos);
-    for(int i=0;i<count;i++){
-        if(reverse){
-            DataCopy(buf,internal[i*264],264);SYNC;
-            for(int k=0;k<8;k++)buf.SetValue(264+k,buf.GetValue(249+k));
-            SYNC;DataCopy(external[i*257],buf,256);SYNC;
-            DataCopy(external[i*257+249],buf[264],8);SYNC;
-        }else{
-            DataCopy(buf,external[i*257],256);
-            DataCopy(buf[264],external[i*257+249],8);SYNC;
-            buf.SetValue(256,buf.GetValue(271));
-            for(int k=257;k<264;k++)buf.SetValue(k,0.f);
-            SYNC;DataCopy(internal[i*264],buf,264);SYNC;
-        }
+AI void readSpec(GM_ADDR p,int r,int pos,int count){
+    G src;src.SetGlobalBuffer((__gm__ float*)p+257*r*count);
+    for(int j=0;j<count;j++){
+        DataCopy(buf[pos+j*264],src[j*257],256);
+        DataCopy(buf[20000+pos+j*264],src[j*257+249],8);
     }
 }
-IO_FN recurrent(GM_ADDR ptr0,int row,int pos,int slot,bool reverse){
-    G external,internal;
-    external.SetGlobalBuffer((__gm__ float*)ptr0+row*12288);
-    internal.SetGlobalBuffer(base[reverse?4:2]+pos);
-    if(reverse){
-        DataCopy(buf,internal,12288);SYNC;
-        for(int k=0;k<6;k++)DataCopy(external[k*16],buf[k*2048],DataCopyParams{128,2,0,10});
-    }else{
-        for(int k=0;k<6;k++)DataCopy(buf[k*2048],external[k*16],DataCopyParams{128,2,10,0});
-        SYNC;DataCopy(internal,buf,12288);
-        if(slot>=0){
-            GlobalTensor<half> shadow;
-            shadow.SetGlobalBuffer((__gm__ half*)(base[2]+664608)+slot*12288);
-            auto halves=buf[12288].ReinterpretCast<half>();
-            Cast(halves,buf,RoundMode::CAST_NONE,12288);SYNC;
-            DataCopy(shadow,halves,12288);
-        }
-    }
-    SYNC;
+AI void saveSpec(GM_ADDR p,int r,int pos){
+    G dst;dst.SetGlobalBuffer((__gm__ float*)p+257*r);
+    for(int j=0;j<8;j++)buf.SetValue(20000+pos+j,buf.GetValue(pos+249+j));
+    DataCopy(dst,buf[pos],256);SYNC;DataCopy(dst[249],buf[20000+pos],8);
 }
 IO_FN channels(GM_ADDR ptr0,int row,int pos,bool reverse){
     G external,internal;
@@ -50,7 +23,16 @@ IO_FN channels(GM_ADDR ptr0,int row,int pos,bool reverse){
     SYNC;
     int rows=reverse?512:48,cols=reverse?48:512;
     L out=buf[24576];
-    for(int i=0;i<rows;i+=16){
+    if(reverse){
+        for(int i=0;i<48;i+=8){
+            uint64_t dst[16],src[16];
+            for(int j=0;j<16;j++){
+                src[j]=(uint64_t)buf.GetPhyAddr()+4*(j*48+i);
+                dst[j]=(uint64_t)out.GetPhyAddr()+4*((i+j/2)*512+j%2*8);
+            }
+            TransDataTo5HD<float>(dst,src,{false,false,32,2,96});
+        }
+    }else for(int i=0;i<rows;i+=16){
         uint64_t dst[16],src[16];
         for(int j=0;j<16;j++){
             src[j]=(uint64_t)buf.GetPhyAddr()+4*((i+j)*cols);

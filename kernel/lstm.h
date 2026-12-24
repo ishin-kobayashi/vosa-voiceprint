@@ -1,3 +1,4 @@
+G hh,cc,oh,oc;
 bool pendingH=false;
 bool externalH;
 int pre0,pre1;bool layerB;
@@ -12,24 +13,29 @@ template<bool FAST=false> AI void lstm(G h,G x,G weight,G ln,G hidden,G prev,G c
     LocalTensor<half> savedH(TPosition::A1,(uint32_t)(kidx==79872?442368:417792),12288);
     LocalTensor<half> saveH(TPosition::A1,(uint32_t)(zidx==79872?442368:417792),12288);
     L acc(TPosition::CO1,0,24576),u(TPosition::CO2,0,12288);
-    L a=buf,t=buf[6144],v=buf[12288],bc=buf[25088],s=buf[26624],b=buf[61600],bias=buf[layerB?60544:61728];
+    L a=buf,t=buf[6144],v=buf[12288],bc=buf[58144],s=buf[59168],b=buf[61600],bias=buf[layerB?60544:61728];
     auto fp=buf[30000].ReinterpretCast<half>();
     L orig=buf[52000];if(!take)DataCopy(orig,x,6144);GlobalTensor<half> hi,ho;
     hi.SetGlobalBuffer((__gm__ half*)((kidx>>26)?base[2]+664608:base[0])+((kidx>>26)?(slotIndex*12288):kidx*2));
     ho.SetGlobalBuffer((__gm__ half*)((zidx>>26)?base[4]+664608:base[0])+((zidx>>26)?(slotIndex*12288):zidx*2));
     
     LW(MTE2_V);
-    if(kidx>>26)DataCopy(a1[6144],hi,12288);
-    if(!layerB){    DataCopy(b1,B,27648);SetFlag<HardEvent::MTE2_MTE1>(EVENT_ID2);DataCopy(b1[27648],B[27648],32256);
-}else SetFlag<HardEvent::MTE2_MTE1>(EVENT_ID2);
+    if(kidx>>26){
+        if(layerB){LW(V_MTE2);DataCopy(buf[12320],hh,12288);LW(MTE2_V);}
+        auto hfp=buf[0].ReinterpretCast<half>();
+        Cast(hfp,buf[layerB?12320:38000],RoundMode::CAST_NONE,12288);LW(V_MTE3);
+        for(int j=0;j<6;j++)DataCopy(a1[6144+j*2048],hfp[j*16],DataCopyParams{128,1,5,0});
+        SetFlag<HardEvent::MTE3_MTE1>(EVENT_ID3);SetFlag<HardEvent::MTE3_V>(EVENT_ID3);
+    }
+    SetFlag<HardEvent::MTE2_MTE1>(EVENT_ID2);
     for(int r=0;r<8;r++)BroadCastVecToMM(acc[256*r],bias,12,1,0,7);
     SetFlag<HardEvent::V_M>(EVENT_ID2);
     if(!nextL)WaitFlag<HardEvent::MTE3_V>(EVENT_ID0);
     WholeReduceSum<float>(s,orig,48,128,1,1,6);V;Muls(s,s,1.f/48,128);V;
-    Brcb(bc,s,16,{1,8});V;Sub(a,orig,bc,48,128,{1,1,0,6,6,1});V;
+    if(kidx>>26)WaitFlag<HardEvent::MTE3_V>(EVENT_ID3);Brcb(bc,s,16,{1,8});V;Sub(a,orig,bc,48,128,{1,1,0,6,6,1});V;
     WaitFlag<HardEvent::MTE2_MTE1>(EVENT_ID2);
     LoadData(b2,b1,LoadData2DParams{0,108,1,0,0,false,0});
-    auto hx=(kidx>>26)?a1[6144]:savedH;
+    if(kidx>>26)WaitFlag<HardEvent::MTE3_MTE1>(EVENT_ID3);auto hx=(kidx>>26)?a1[6144]:savedH;
     LoadData(a2[6144],hx[0],LoadData2DParams{0,8,1,0,5,false,0});
     LoadData(a2[6400],hx[2048],LoadData2DParams{0,8,1,0,5,false,0});
     LoadData(a2[6656],hx[4096],LoadData2DParams{0,8,1,0,5,false,0});
@@ -76,18 +82,23 @@ template<bool FAST=false> AI void lstm(G h,G x,G weight,G ln,G hidden,G prev,G c
     V;
     
 
-    DataCopy(a,prev,D);
+    if(kidx>>26)DataCopy(a,cc,D);else DataCopy(a,prev,D);
     if(!layerB){GlobalTensor<half> pw;pw.SetGlobalBuffer((__gm__ half*)ptr(pre1).GetPhyAddr());
        LocalTensor<half> dst(TPosition::B1,196608,59904);DataCopy(dst,pw,59904);}
     layerB=true;
     FusedMulAdd(g,g,hf,64,192,{1,1,1,8,8,0});V;Mul(g,g,g,D);V;Mul(g,g,g,D);V;Mul(g,g,g,D);V;Mul(g,g,g,D);V;Mul(g,g,g,D);V;
     
     MulAddDst(i,i,g,D);V;Sub(g,one,g,64,192,{1,1,1,8,0,8});V;Mul(g,g,f,D);
-    LW(MTE2_V);V;MulAddDst(g,a,i,D);Mul(f,i,f,D);V;if(FAST){Reciprocal(a[0],f[0],12288);V;Mul(f[0],g[0],a[0],12288);}else{Reciprocal(a[0],f[0],12288);V;Mul(f[0],f[0],a[0],12288);Mul(g[0],g[0],a[0],12288);V;Sub(f[0],two,f[0],64,192,{1,1,1,8,0,8});V;Mul(f[0],g[0],f[0],12288);}LW(V_MTE3);
-    DataCopy(cell,f,D);if(nextL)SetFlag<HardEvent::MTE3_V>(EVENT_ID0);
+    LW(MTE2_V);V;if(kidx>>26){
+        for(int j=0;j<6;j++)for(int k=0;k<16;k+=8)MulAddDst(g[j*2048+k],a[j*16+k],i[j*2048+k],64,16,{2,12,2,16,96,16});
+    }else MulAddDst(g,a,i,D);Mul(f,i,f,D);V;if(FAST){Reciprocal(a[0],f[0],12288);V;Mul(f[0],g[0],a[0],12288);}else{Reciprocal(a[0],f[0],12288);V;Mul(f[0],f[0],a[0],12288);Mul(g[0],g[0],a[0],12288);V;Sub(f[0],two,f[0],64,192,{1,1,1,8,0,8});V;Mul(f[0],g[0],f[0],12288);}LW(V_MTE3);
+    if(zidx>>26){
+        V;for(int j=0;j<6;j++)for(int k=0;k<16;k+=8)Adds(a[j*16+k],f[j*2048+k],0.f,64,16,{12,2,96,16});
+        LW(V_MTE3);DataCopy(oc,a,D);
+    }else DataCopy(cell,f,D);if(nextL)SetFlag<HardEvent::MTE3_V>(EVENT_ID0);
     V;DataCopy(o,acc[D],DataCopyParams{1,48,0,0},ep);V;FusedMulAdd(o,o,hf,64,192,{1,1,1,8,8,0});V;Mul(o,o,o,D);V;Mul(o,o,o,D);V;Mul(o,o,o,D);V;FusedMulAdd(o,o,one,64,192,{1,1,1,8,8,0});V;
     for(int r=0;r<8;r++)BroadCastVecToMM(acc[256*r],bias[384],3,1,0,7);
-    L residual=orig;auto ph=buf[D].ReinterpretCast<half>();auto hp=(zidx>>26)?a1:saveH;par.n=48;Mul(g,f,f,D);V;Adds(a,g,55.01936477748925f,D);V;Mul(a,a,g,D);Muls(g,g,11.528248071989287f,D);V;Adds(a,a,130.6457109385733f,D);Adds(g,g,130.6457109385733f,D);V;Mul(o,o,a,D);Mul(g,g,f,D);V;SetFlag<HardEvent::V_M>(EVENT_ID2);
+    L residual=orig;auto ph=buf[D].ReinterpretCast<half>();auto hp=(zidx>>26)?a1:saveH;par.n=48;Mul(g,f,f,D);if(zidx>>26)LW(MTE3_V);V;Adds(a,g,55.01936477748925f,D);V;Mul(a,a,g,D);Muls(g,g,11.528248071989287f,D);V;Adds(a,a,130.6457109385733f,D);Adds(g,g,130.6457109385733f,D);V;Mul(o,o,a,D);Mul(g,g,f,D);V;SetFlag<HardEvent::V_M>(EVENT_ID2);
     if(FAST){Reciprocal(a[0],o[0],10240);V;Mul(g[0],g[0],a[0],10240);}else{Reciprocal(a[0],o[0],10240);V;Mul(o[0],o[0],a[0],10240);Mul(g[0],g[0],a[0],10240);V;Sub(o[0],two,o[0],64,160,{1,1,1,8,0,8});V;Mul(g[0],g[0],o[0],10240);}V;
     Cast(ph[0],g[0],RoundMode::CAST_NONE,10240);LW(V_MTE3);
     DataCopy(hp[0],ph[0],10240);SetFlag<HardEvent::MTE3_MTE1>(EVENT_ID0);
@@ -109,7 +120,9 @@ template<bool FAST=false> AI void lstm(G h,G x,G weight,G ln,G hidden,G prev,G c
 
     LW(MTE1_M);
     PipeBarrier<PIPE_M>();par.k=16;Mmad(acc,a2[10240],b2[3840],par);
-    if(zidx>>26){DataCopy(h,g,D);DataCopy(ho,ph,D);slotIndex++;}
+    if(zidx>>26){V;
+        for(int j=0;j<6;j++)for(int k=0;k<16;k+=8)Adds(f[j*16+k],g[j*2048+k],0.f,64,16,{12,2,96,16});
+        LW(V_MTE3);DataCopy(oh,f,D);slotIndex++;}
     LW(M_V);
     DataCopy(u,acc,DataCopyParams{1,24,0,0},ep);V;
     for(int j=0;j<3;j++)Add(orig[j*16],u[j*2048],residual[j*16],16,128,{1,1,1,6,2,6});
