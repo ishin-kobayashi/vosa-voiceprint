@@ -21,4 +21,3 @@ def fold(src,dst):
 if __name__=='__main__':
  import sys
  fold(*sys.argv[1:])
-

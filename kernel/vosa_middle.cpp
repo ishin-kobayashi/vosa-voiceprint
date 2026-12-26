@@ -1,4 +1,4 @@
-#include "vosa_stable_tiling.h"
+#include "vosa_middle_tiling.h"
 #include "kernel_operator.h"
 using namespace AscendC;
 using G=GlobalTensor<float>;
@@ -6,7 +6,7 @@ using L=LocalTensor<float>;
 #define SYNC PipeBarrier<PIPE_ALL>()
 #define V PipeBarrier<PIPE_V>()
 #define AI __aicore__ inline
-struct Engine {
+struct Engine {bool cheapA=false,cheapB=false;
     bool sharedSlope=false;
     float slope=0.f;
     bool take=false,keep=false;
@@ -16,7 +16,16 @@ struct Engine {
     AI G ptr(int a){
         G t;t.SetGlobalBuffer(base[a>>26]+(a&0x3ffffff));return t;
     }
-    AI void across(G z,G x,G gamma,G beta){
+    template<int groups> AI void spread(L target,L input){
+    uint64_t src[16],dst[16];
+    #pragma unroll
+    for(int j=0;j<16;j++){
+      src[j]=(uint64_t)input.GetPhyAddr()+4*((j/8)*groups*4);
+      dst[j]=(uint64_t)target.GetPhyAddr()+4*((j/2)*8+(j%2)*groups*32);
+    }
+    TransDataTo5HD<float>(dst,src,{false,false,groups/2,8,1});
+  }
+  AI void across(G z,G x,G gamma,G beta){
         L a=buf,t=buf[12288],s=buf[24576],b=buf[31000],c=buf[32000],bc=buf[33000];
         DataCopy(b,gamma,256);DataCopy(c,beta,256);SYNC;
         Mul(a,a,a,12288);V;
@@ -35,21 +44,21 @@ struct Engine {
             }
             V;
         }
-        Brcb(bc,b,32,{1,8});Brcb(bc[2048],c,32,{1,8});V;
+        spread<32>(bc,b);spread<32>(bc[2048],c);V;
         for(int j=0;j<2;j++)Mul(a[j*6144],a[j*6144],bc[j*1024],48,128,{1,1,0,6,6,1});V;
         for(int j=0;j<2;j++)Add(a[j*6144],a[j*6144],bc[2048+j*1024],48,128,{1,1,0,6,6,1});SYNC;
         V;
     }
     AI void row(G z,G x,G w,G bias,int code,int m,int n){
-        L a=buf,b=buf[12544],c=buf[25088],t=buf[37632],u=buf[50176],s=buf[63360];
+        L a=buf,b=buf[12664],c=buf[25280],t=buf[37632],u=buf[50176],s=buf[63360];
         if(code==16&&m==48&&n==64){
             a=buf[33000];V;
             WholeReduceMax<float>(s,a,64,48,1,1,8,ReduceOrder::ORDER_ONLY_VALUE);V;
-            Brcb(u,s,6,{1,8});V;
+            spread<6>(u,s);V;
             Sub(a,a,u,64,48,{1,1,0,8,8,1});V;
             Exp(a,a,3072);V;
-            WholeReduceSum<float>(s,a,64,48,1,1,8);V;Duplicate(t,1.f,48);V;Div(s,t,s,48);V;
-            Brcb(u,s,6,{1,8});V;
+            BlockReduceSum<float>(t,a,48,64,1,1,8);V;BlockReduceSum<float>(s,t,6,64,1,1,8);V;Duplicate(t,1.f,48);V;Div(s,t,s,48);V;
+            spread<6>(u,s);V;
             Mul(a,a,u,64,48,{1,1,0,8,8,1});SYNC;
             return;
         }
@@ -61,11 +70,11 @@ struct Engine {
                 Add(u,v,v[64],64,48,{1,1,1,8,32,32});
                 Add(u[3072],v[128],v[192],64,48,{1,1,1,8,32,32});V;
                 Add(u,u,u[3072],3072);V;
-                WholeReduceSum<float>(u[8192],u,64,48,1,1,8);V;
+                BlockReduceSum<float>(u[7168],u,48,64,1,1,8);V;BlockReduceSum<float>(u[8192],u[7168],6,64,1,1,8);V;
                 Muls(u,u[8192],1.0f,48);
                 V;Muls(u,u,1.0f/256,48);V;
                 if(phase){Adds(u,u,1.e-5f,48);V;Sqrt(u,u,48);V;Duplicate(t,1.f,48);V;Div(u,t,u,48);V;}
-                Brcb(s,u,6,{1,8});V;
+                spread<6>(s,u);V;
                 for(int j=0;j<256;j+=64){
                     if(phase)Mul(a[j],a[j],s,64,48,{1,1,0,32,32,1});
                     else Sub(a[j],a[j],s,64,48,{1,1,0,32,32,1});
@@ -81,33 +90,31 @@ struct Engine {
             DataCopy(b,w,n);DataCopy(c,bias,n);SetFlag<HardEvent::MTE2_V>(EVENT_ID3);
         }
         for(int j=0;j<m;j++){
-            if(mulkind==3){a=buf[37888];t=buf;}else if(mulkind){
+            if(mulkind==4){t=buf[50176];u=buf[62528];V;}else if(mulkind==3){a=buf[37760];t=buf;}else if(mulkind){
                 if(mulkind==1){
                     u=buf[62528];L gate=buf[49920];
-                    
+
                     V;Mul(a,gate,t,12288);
-                    Duplicate(buf[62656],1.f,64);V;
-                    Sub(gate,buf[62656],gate,64,192,{1,1,1,8,0,8});V;
-                    Mul(gate,gate,t,12288);V;SetFlag<HardEvent::V_MTE3>(EVENT_ID1);WaitFlag<HardEvent::V_MTE3>(EVENT_ID1);
+                    V;Sub(gate,t,a,12288);V;SetFlag<HardEvent::V_MTE3>(EVENT_ID1);WaitFlag<HardEvent::V_MTE3>(EVENT_ID1);
                     DataCopy(x,a,12288);SetFlag<HardEvent::MTE3_V>(EVENT_ID1);
                 }else{
-                    DataCopy(a,buf[49920],12288);V;
+                    a=buf[49920];u=buf[62528];V;
                 }
             }else if(code==2){WaitFlag<HardEvent::MTE2_V>(EVENT_ID1);}else{DataCopy(a,x[j*n],n);SYNC;}
             if(code==2){
-                WholeReduceSum<float>(t,a,64,192,1,1,8);V;WholeReduceSum<float>(u,t,64,3,1,1,8);V;WholeReduceSum<float>(s,u,3,1,1,1,1);V;
+                BlockReduceSum<float>(u,a[0],192,64,1,1,8);V;BlockReduceSum<float>(t,u,24,64,1,1,8);V;BlockReduceSum<float>(u,t,3,64,1,1,8);V;WholeReduceSum<float>(s,u,24,1,1,1,1);V;
                 Muls(s,s,-1.0f/n,8);V;Brcb(u,s,1,{1,8});V;if(mulkind==1)WaitFlag<HardEvent::MTE3_V>(EVENT_ID1);Add(a,a,u,64,192,{1,1,0,8,8,0});V;
                 Mul(t,a,a,n);V;
-                
-                WholeReduceSum<float>(b[12304],t,64,192,1,1,8);V;WholeReduceSum<float>(u,b[12304],64,3,1,1,8);V;WholeReduceSum<float>(s,u,3,1,1,1,1);V;
-                Adds(s,s,12288.e-5f,8);V;Sqrt(s,s,8);Duplicate(t,110.85125168440814f,8);V;Div(s,t,s,8);V;Brcb(u,s,1,{1,8});V;Mul(a,a,u,64,192,{1,1,0,8,8,0});V;WaitFlag<HardEvent::MTE2_V>(EVENT_ID3);Mul(a,a,b,n);V;if(mulkind==3)Add(buf,a,c,n);else Add(a,a,c,n);V;
+
+                BlockReduceSum<float>(u,t[0],192,64,1,1,8);V;BlockReduceSum<float>(b[12304],u,24,64,1,1,8);V;BlockReduceSum<float>(u,b[12304],3,64,1,1,8);V;WholeReduceSum<float>(s,u,24,1,1,1,1);V;
+                Adds(s,s,12288.e-5f,8);V;Sqrt(s,s,8);Duplicate(t,110.85125168440814f,8);V;Div(s,t,s,8);V;Brcb(u,s,1,{1,8});V;Mul(a,a,u,64,192,{1,1,0,8,8,0});V;WaitFlag<HardEvent::MTE2_V>(EVENT_ID3);Mul(a,a,b,n);V;if(mulkind==3||mulkind==2)Add(buf,a,c,n);else Add(a,a,c,n);V;
             }else{
                 ReduceMax<float>(s,a,u,n,false);V;Muls(s,s,-1.0f,8);SYNC;
                 Adds(a,a,s.GetValue(0),n);V;Exp(a,a,n);V;
                 ReduceSum<float>(s,a,u,n);SYNC;Duplicate(t,s.GetValue(0),n);V;
                 Div(a,a,t,n);V;
             }
-            if(mulkind==2){
+            if(mulkind==2){a=buf;
                 LocalTensor<half> cache(TPosition::A1,196608,13056);
                 auto pad=buf[16000].ReinterpretCast<half>();
                 Duplicate(pad,(half)0,48);Duplicate(pad[12336],(half)0,48);
@@ -119,7 +126,7 @@ struct Engine {
         }
     }
     #include "dynamic.h"
-    G pref;
+    G pref,prefB;
     #include "lstm.h"
     #include "fconv.h"
     #include "band.h"
@@ -130,7 +137,7 @@ struct Engine {
         if(code==24){front(z,x,y,ptr(m),ptr(k));return;}
         if(code==22){lstm(z,x,y,ptr(m),ptr(k),ptr(n),ptr(idx==79872?61440:idx+((idx>>26)==4?12288:-24576)),ptr(p),k,idx);return;}
         if(code==18||code==25){cube(z,x,y,ptr(p),m,k,n,code==25);return;}
-        
+
         if(code==2||code==16){row(z,x,y,ptr(p),code,m,n);return;}
         L a=buf,b=buf[12544],c=buf[25088],t=buf[37632],u=buf[50176],s=buf[63360];
         if(code==0){
@@ -195,7 +202,7 @@ struct Engine {
             DataCopy(a,x,m*n);DataCopy(b,y,m);SYNC;
             Mul(c,a,a,m*n);V;ReduceSum<float>(s,c,u,m*n);V;Sqrt(s,s,8);V;
             Adds(s,s,1.e-8f,8);SYNC;Duplicate(t,1.f,8);V;Div(s,t,s,8);SYNC;Muls(c,a,s.GetValue(0),m*n);SYNC;
-            if(n==48&&m==128){Brcb(u,b,16,{1,8});V;Mul(a,c,u,48,128,{1,1,0,6,6,1});}
+            if(n==48&&m==128){spread<16>(u,b);V;Mul(a,c,u,48,128,{1,1,0,6,6,1});}
             else for(int j=0;j<m;j++)Muls(a[j*n],c[j*n],b.GetValue(j),n);
             SYNC;DataCopy(z,a,m*n);SYNC;return;
         }
@@ -240,7 +247,7 @@ struct Engine {
         L acc(TPosition::CO1,0,12288),u(TPosition::CO2,0,12288);
         auto fp=buf[16000].ReinterpretCast<half>();L b=buf[18000],bc=buf[19000],dest=buf[37632];
         DataCopy(b,ptr(335994920),256);SetFlag<HardEvent::MTE2_V>(EVENT_ID2);DataCopy(a1,w,16384);SetFlag<HardEvent::MTE2_MTE1>(EVENT_ID2);
-        Cast(fp,buf[33000],RoundMode::CAST_NONE,3072);WaitFlag<HardEvent::MTE2_V>(EVENT_ID2);Brcb(bc,b,32,{1,8});FWAIT(V_MTE3);
+        Cast(fp,buf[33000],RoundMode::CAST_NONE,3072);WaitFlag<HardEvent::MTE2_V>(EVENT_ID2);spread<32>(bc,b);FWAIT(V_MTE3);
         for(int j=0;j<3;j++)DataCopy(b1[j*1024],fp[j*16],DataCopyParams{64,1,2,0});
         WaitFlag<HardEvent::MTE2_MTE1>(EVENT_ID2);for(int j=0;j<8;j++)LoadData(a2[j/4*8192+j%4*256],a1[j*2048],LoadData2DParams{0,8,1,0,3,false,0});
         FWAIT(MTE3_MTE1);
@@ -285,12 +292,12 @@ __aicore__ __attribute__((noinline)) void split(){
         Add(x,pos,b[step*256],N);SYNC;
     }
     L orig=buf[52000],sq=buf[10000],scratch=buf[17000],norm=buf[23040],dest=buf[24576],bc=buf[32000];
-    
+
     Mul(sq,orig,orig,6144);V;ReduceSum<float>(norm,sq,scratch,6144);V;Sqrt(norm,norm,8);V;
     Adds(norm,norm,1.e-8f,8);V;Duplicate(sq,1.f,8);V;Div(norm,sq,norm,8);V;
     Brcb(bc,norm,1,{1,8});V;Mul(dest,orig,bc,64,96,{1,1,0,8,8,0});V;
-    Brcb(bc,x,16,{1,8});V;Mul(dest,dest,bc,48,128,{1,1,0,6,6,1});SYNC;
-    DataCopy(ptr(10624),dest,6144);SYNC;
+    spread<16>(bc,x);V;Mul(dest,dest,bc,48,128,{1,1,0,6,6,1});SYNC;
+    V;
 }
 
     __aicore__ __attribute__((noinline)) void direct0(){
@@ -308,10 +315,10 @@ __aicore__ __attribute__((noinline)) void split(){
         band(ptr(z),ptr(x),ptr(wb),ptr(wb),ptr(down0),ptr(fb0),ptr(up0));
         fconv(ptr(z),ptr(x),ptr(ww),ptr(ww-192),ptr(ww-240),ptr(alpha2),lo2);
     }
-    template<bool FAST>
+    template<bool FAST=false,bool A=true,bool EXT=true,bool OUT=true,bool LOW=true>
     __aicore__ __attribute__((noinline)) void direct4(int z,int x,int y,int m,int k,int n,int p){
         pitch=0;inputs=0;post=0;
-        lstm<FAST>(ptr(z),ptr(x),ptr(y),ptr(m),ptr(k),ptr(n),ptr(z==79872?61440:z+((z>>26)==4?12288:-24576)),ptr(p),k,z);
+        lstm<FAST,A,EXT,OUT,LOW>(ptr(z),ptr(x),ptr(y),ptr(m),ptr(k),ptr(n),ptr(z==79872?61440:z+((z>>26)==4?12288:-24576)),ptr(p),k,z);
     }
     __aicore__ __attribute__((noinline)) void direct5(int z,int x,int m,int k,int n,int p){
         pitch=0;inputs=0;post=0;
@@ -372,7 +379,7 @@ __aicore__ __attribute__((noinline)) void split(){
     }
     #include "native_io.h"
 };
-extern "C" __global__ __aicore__ void vosa_stable(
+extern "C" __global__ __aicore__ void vosa_middle(
     GM_ADDR in0,
     GM_ADDR in1,
     GM_ADDR in2,
@@ -488,7 +495,7 @@ extern "C" __global__ __aicore__ void vosa_stable(
     GM_ADDR out53,
     GM_ADDR workspace,
     GM_ADDR tiling){
-    REGISTER_TILING_DEFAULT(VosaStableTilingData);
+    REGISTER_TILING_DEFAULT(VosaMiddleTilingData);
     GET_TILING_DATA(data, tiling);
     Engine e;
     e.base[0]=(__gm__ float*)GetUserWorkspace(workspace)+GetBlockIdx()*1689920;
@@ -522,16 +529,16 @@ SYNC;
         e.saveSpec(out23,r,4352);e.saveSpec(out24,r,4616);
         e.saveSpec(out25,r,4880);e.saveSpec(out26,r,5144);SYNC;
 e.bands(335544320,6144);
-e.externalH=true;e.pre0=337449208;e.pre1=337479688;e.layerB=false;
-e.pref.SetGlobalBuffer((__gm__ float*)in6+r*12288);e.take=0;e.keep=1;e.trip(16384,4096,337370608,337376376,337376368,335621624,335621576,337442920,335555120,335628552,0,0);
-e.take=1;e.keep=1;e.hh.SetGlobalBuffer((__gm__ float*)in6+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in7+r*12288);e.direct4<false>(47104,16384,337449208,337448680,134242304,134254592,10240);
+e.externalH=true;e.cheapA=false;e.pre0=339017992;e.cheapB=true;e.pre1=339052472;e.layerB=false;
+e.prefB.SetGlobalBuffer((__gm__ float*)in8+r*12288);e.pref.SetGlobalBuffer((__gm__ float*)in6+r*12288);e.take=0;e.keep=1;e.trip(16384,4096,337370608,337376376,337376368,335621624,335621576,337442920,335555120,335628552,0,0);
+e.take=1;e.keep=1;e.hh.SetGlobalBuffer((__gm__ float*)in6+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in7+r*12288);e.direct4<false,false,true,false,false>(47104,16384,337449208,337448680,134242304,134254592,10240);
 e.slotIndex++;
-e.take=1;e.keep=0;e.hh.SetGlobalBuffer((__gm__ float*)in8+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in9+r*12288);e.direct4<false>(79872,10240,337479688,337479160,134266880,134279168,4096);
+e.take=1;e.keep=0;e.hh.SetGlobalBuffer((__gm__ float*)in8+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in9+r*12288);e.direct4<false,false,true,false,false>(79872,10240,337479688,337479160,134266880,134279168,4096);
 e.slotIndex--;
-e.externalH=false;e.pre0=337449208;e.pre1=337479688;e.layerB=false;
+e.externalH=false;e.cheapA=false;e.pre0=339017992;e.cheapB=true;e.pre1=339052472;e.layerB=false;
 e.take=0;e.keep=1;e.trip(4096,10240,337370608,337376376,337376368,335621624,335621576,337442920,335555120,335628552,0,0);
-e.take=1;e.keep=1;e.oh.SetGlobalBuffer((__gm__ float*)out2+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out3+r*12288);e.direct4<false>(268460032,4096,337449208,337448680,47104,22528,16384);
-e.take=1;e.keep=0;e.oh.SetGlobalBuffer((__gm__ float*)out4+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out5+r*12288);e.direct4<false>(268484608,16384,337479688,337479160,79872,61440,10240);
+e.take=1;e.keep=1;e.oh.SetGlobalBuffer((__gm__ float*)out2+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out3+r*12288);e.direct4<false,false,false,true,false>(268460032,4096,337449208,337448680,47104,22528,16384);
+e.take=1;e.keep=0;e.oh.SetGlobalBuffer((__gm__ float*)out4+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out5+r*12288);e.direct4<false,false,false,true,false>(268484608,16384,337479688,337479160,79872,61440,10240);
 e.args[0]=4096;
 e.args[1]=10240;
 e.shape<128,96,48,2,0,0,0,0,0>(4096,16384,335689560,335691864);
@@ -540,40 +547,40 @@ e.args[0]=134217728;
 e.args[1]=268435456;
 e.args[4]=4096;
 e.shape<128,240,48,5,0,0,0,0,0>(4096,10240,335691912,335697672);
-e.externalH=true;e.pre0=337588480;e.pre1=337618960;e.layerB=false;
-e.pref.SetGlobalBuffer((__gm__ float*)in10+r*12288);e.take=1;e.keep=1;e.trip(10240,4096,337509880,337515648,337515640,335770128,335770080,337582192,335703624,335777056,0,0);
-e.take=1;e.keep=1;e.hh.SetGlobalBuffer((__gm__ float*)in10+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in11+r*12288);e.oh.SetGlobalBuffer((__gm__ float*)out6+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out7+r*12288);e.direct4<true>(268509184,10240,337588480,337587952,134291456,134303744,4096);
-e.take=1;e.keep=1;e.hh.SetGlobalBuffer((__gm__ float*)in12+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in13+r*12288);e.oh.SetGlobalBuffer((__gm__ float*)out8+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out9+r*12288);e.direct4<true>(268533760,4096,337618960,337618432,134316032,134328320,10240);
-e.externalH=true;e.pre0=337727752;e.pre1=337758232;e.layerB=false;
-e.pref.SetGlobalBuffer((__gm__ float*)in14+r*12288);e.take=1;e.keep=1;e.trip(4096,10240,337649152,337654920,337654912,335910472,335910424,337721464,335843968,335917400,0,0);
-e.take=1;e.keep=1;e.hh.SetGlobalBuffer((__gm__ float*)in14+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in15+r*12288);e.oh.SetGlobalBuffer((__gm__ float*)out10+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out11+r*12288);e.direct4<true>(268558336,4096,337727752,337727224,134340608,134352896,10240);
-e.take=1;e.keep=1;e.hh.SetGlobalBuffer((__gm__ float*)in16+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in17+r*12288);e.oh.SetGlobalBuffer((__gm__ float*)out12+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out13+r*12288);e.direct4<true>(268582912,10240,337758232,337757704,134365184,134377472,4096);
+e.externalH=true;e.cheapA=true;e.pre0=339086952;e.cheapB=true;e.pre1=339121432;e.layerB=false;
+e.prefB.SetGlobalBuffer((__gm__ float*)in12+r*12288);e.pref.SetGlobalBuffer((__gm__ float*)in10+r*12288);e.take=1;e.keep=1;e.trip(10240,4096,337509880,337515648,337515640,335770128,335770080,337582192,335703624,335777056,0,0);
+e.take=1;e.keep=1;e.hh.SetGlobalBuffer((__gm__ float*)in10+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in11+r*12288);e.oh.SetGlobalBuffer((__gm__ float*)out6+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out7+r*12288);e.direct4<false,false,true,true,false>(268509184,10240,337588480,337587952,134291456,134303744,4096);
+e.take=1;e.keep=1;e.hh.SetGlobalBuffer((__gm__ float*)in12+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in13+r*12288);e.oh.SetGlobalBuffer((__gm__ float*)out8+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out9+r*12288);e.direct4<false,false,true,true,false>(268533760,4096,337618960,337618432,134316032,134328320,10240);
+e.externalH=true;e.cheapA=true;e.pre0=339155912;e.cheapB=true;e.pre1=339190392;e.layerB=false;
+e.prefB.SetGlobalBuffer((__gm__ float*)in16+r*12288);e.pref.SetGlobalBuffer((__gm__ float*)in14+r*12288);e.take=1;e.keep=1;e.trip(4096,10240,337649152,337654920,337654912,335910472,335910424,337721464,335843968,335917400,0,339867128);
+e.take=1;e.keep=1;e.hh.SetGlobalBuffer((__gm__ float*)in14+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in15+r*12288);e.oh.SetGlobalBuffer((__gm__ float*)out10+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out11+r*12288);e.direct4<false,false,true,true,false>(268558336,4096,337727752,337727224,134340608,134352896,10240);
+e.take=1;e.keep=1;e.hh.SetGlobalBuffer((__gm__ float*)in16+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in17+r*12288);e.oh.SetGlobalBuffer((__gm__ float*)out12+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out13+r*12288);e.direct4<false,false,true,true,false>(268582912,10240,337758232,337757704,134365184,134377472,4096);
 e.split();
 e.ci.SetGlobalBuffer((__gm__ float*)in18+r*24576);e.co.SetGlobalBuffer((__gm__ float*)out14+r*24576);
 e.args[0]=134389760;
 e.args[1]=268607488;
 e.args[4]=10624;
 e.shape<128,240,48,5,0,0,0,0,0>(4096,16768,336011816,336017576);
-e.externalH=true;e.pre0=337867024;e.pre1=337897504;e.layerB=false;
-e.pref.SetGlobalBuffer((__gm__ float*)in19+r*12288);e.take=1;e.keep=1;e.trip(10240,4096,337788424,337794192,337794184,336090032,336089984,337860736,336023528,336096960,0,0);
-e.take=1;e.keep=1;e.hh.SetGlobalBuffer((__gm__ float*)in19+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in20+r*12288);e.oh.SetGlobalBuffer((__gm__ float*)out15+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out16+r*12288);e.direct4<true>(268632064,10240,337867024,337866496,134414336,134426624,4096);
-e.take=1;e.keep=1;e.hh.SetGlobalBuffer((__gm__ float*)in21+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in22+r*12288);e.oh.SetGlobalBuffer((__gm__ float*)out17+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out18+r*12288);e.direct4<true>(268656640,4096,337897504,337896976,134438912,134451200,10240);
-e.externalH=true;e.pre0=338006296;e.pre1=338036776;e.layerB=false;
-e.pref.SetGlobalBuffer((__gm__ float*)in23+r*12288);e.take=1;e.keep=1;e.trip(4096,10240,337927696,337933464,337933456,336230376,336230328,338000008,336163872,336237304,0,0);
-e.take=1;e.keep=1;e.hh.SetGlobalBuffer((__gm__ float*)in23+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in24+r*12288);e.oh.SetGlobalBuffer((__gm__ float*)out19+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out20+r*12288);e.direct4<true>(268681216,4096,338006296,338005768,134463488,134475776,10240);
-e.take=1;e.keep=0;e.hh.SetGlobalBuffer((__gm__ float*)in25+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in26+r*12288);e.oh.SetGlobalBuffer((__gm__ float*)out21+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out22+r*12288);e.direct4<true>(268705792,10240,338036776,338036248,134488064,134500352,4096);
+e.externalH=true;e.cheapA=true;e.pre0=339224872;e.cheapB=true;e.pre1=339259352;e.layerB=false;
+e.prefB.SetGlobalBuffer((__gm__ float*)in21+r*12288);e.pref.SetGlobalBuffer((__gm__ float*)in19+r*12288);e.take=1;e.keep=1;e.trip(10240,4096,337788424,337794192,337794184,336090032,336089984,337860736,336023528,336096960,0,0);
+e.take=1;e.keep=1;e.hh.SetGlobalBuffer((__gm__ float*)in19+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in20+r*12288);e.oh.SetGlobalBuffer((__gm__ float*)out15+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out16+r*12288);e.direct4<false,false,true,true,false>(268632064,10240,337867024,337866496,134414336,134426624,4096);
+e.take=1;e.keep=1;e.hh.SetGlobalBuffer((__gm__ float*)in21+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in22+r*12288);e.oh.SetGlobalBuffer((__gm__ float*)out17+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out18+r*12288);e.direct4<false,false,true,true,false>(268656640,4096,337897504,337896976,134438912,134451200,10240);
+e.externalH=true;e.cheapA=true;e.pre0=339293832;e.cheapB=true;e.pre1=339328312;e.layerB=false;
+e.prefB.SetGlobalBuffer((__gm__ float*)in25+r*12288);e.pref.SetGlobalBuffer((__gm__ float*)in23+r*12288);e.take=1;e.keep=1;e.trip(4096,10240,337927696,337933464,337933456,336230376,336230328,338000008,336163872,336237304,0,0);
+e.take=1;e.keep=1;e.hh.SetGlobalBuffer((__gm__ float*)in23+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in24+r*12288);e.oh.SetGlobalBuffer((__gm__ float*)out19+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out20+r*12288);e.direct4<false,false,true,true,false>(268681216,4096,338006296,338005768,134463488,134475776,10240);
+e.take=1;e.keep=0;e.hh.SetGlobalBuffer((__gm__ float*)in25+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in26+r*12288);e.oh.SetGlobalBuffer((__gm__ float*)out21+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out22+r*12288);e.direct4<false,false,true,true,false>(268705792,10240,338036776,338036248,134488064,134500352,4096);
 e.direct8();
 e.bands2(336298312,12288);
-e.externalH=true;e.pre0=338145568;e.pre1=338176048;e.layerB=false;
-e.pref.SetGlobalBuffer((__gm__ float*)in33+r*12288);e.take=0;e.keep=1;e.trip(22528,4096,338066968,338072736,338072728,336375616,336375568,338139280,336309112,336382544,338931160,338936920);
-e.take=1;e.keep=1;e.hh.SetGlobalBuffer((__gm__ float*)in33+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in34+r*12288);e.direct4<false>(53248,22528,338145568,338145040,134562848,134575136,16384);
+e.externalH=true;e.cheapA=false;e.pre0=339362792;e.cheapB=false;e.pre1=339397272;e.layerB=false;
+e.prefB.SetGlobalBuffer((__gm__ float*)in35+r*12288);e.pref.SetGlobalBuffer((__gm__ float*)in33+r*12288);e.take=0;e.keep=1;e.trip(22528,4096,338066968,338072736,338072728,336375616,336375568,338139280,336309112,336382544,0,0);
+e.take=1;e.keep=1;e.hh.SetGlobalBuffer((__gm__ float*)in33+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in34+r*12288);e.direct4<false,false,true,false,false>(53248,22528,338145568,338145040,134562848,134575136,16384);
 e.slotIndex++;
-e.take=1;e.keep=0;e.hh.SetGlobalBuffer((__gm__ float*)in35+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in36+r*12288);e.direct4<false>(79872,16384,338176048,338175520,134587424,134599712,0);
+e.take=1;e.keep=0;e.hh.SetGlobalBuffer((__gm__ float*)in35+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in36+r*12288);e.direct4<false,false,true,false,false>(79872,16384,338176048,338175520,134587424,134599712,0);
 e.slotIndex--;
-e.externalH=false;e.pre0=338145568;e.pre1=338176048;e.layerB=false;
-e.take=0;e.keep=1;e.trip(0,16384,338066968,338072736,338072728,336375616,336375568,338139280,336309112,336382544,338931160,338936920);
-e.take=1;e.keep=1;e.oh.SetGlobalBuffer((__gm__ float*)out29+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out30+r*12288);e.direct4<false>(268780576,0,338145568,338145040,53248,28672,22528);
-e.take=1;e.keep=0;e.oh.SetGlobalBuffer((__gm__ float*)out31+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out32+r*12288);e.direct4<false>(268805152,22528,338176048,338175520,79872,61440,16384);
+e.externalH=false;e.cheapA=false;e.pre0=339362792;e.cheapB=false;e.pre1=339397272;e.layerB=false;
+e.take=0;e.keep=1;e.trip(0,16384,338066968,338072736,338072728,336375616,336375568,338139280,336309112,336382544,0,0);
+e.take=1;e.keep=1;e.oh.SetGlobalBuffer((__gm__ float*)out29+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out30+r*12288);e.direct4<false,false,false,true,false>(268780576,0,338145568,338145040,53248,28672,22528);
+e.take=1;e.keep=0;e.oh.SetGlobalBuffer((__gm__ float*)out31+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out32+r*12288);e.direct4<false,false,false,true,false>(268805152,22528,338176048,338175520,79872,61440,16384);
 e.args[0]=0;
 e.args[1]=16384;
 e.dense<2>(34816,22528,336443552,335691864,338909272);
@@ -582,49 +589,44 @@ e.args[0]=134513696;
 e.args[1]=268731424;
 e.args[4]=34816;
 e.dense<5>(22528,40960,336445856,336451616,338911576);
-e.externalH=true;e.pre0=338284840;e.pre1=338315320;e.layerB=false;
-e.pref.SetGlobalBuffer((__gm__ float*)in41+r*12288);e.take=1;e.keep=1;e.trip(28672,22528,338206240,338212008,338212000,336524072,336524024,338278552,336457568,336531000,338942680,338948440);
-e.take=1;e.keep=1;e.hh.SetGlobalBuffer((__gm__ float*)in41+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in42+r*12288);e.oh.SetGlobalBuffer((__gm__ float*)out37+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out38+r*12288);e.direct4<false>(268878880,28672,338284840,338284312,134661152,134673440,22528);
-e.take=1;e.keep=1;e.hh.SetGlobalBuffer((__gm__ float*)in43+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in44+r*12288);e.oh.SetGlobalBuffer((__gm__ float*)out39+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out40+r*12288);e.direct4<false>(268903456,22528,338315320,338314792,134685728,134698016,28672);
-e.externalH=true;e.pre0=338424112;e.pre1=338454592;e.layerB=false;
-e.pref.SetGlobalBuffer((__gm__ float*)in45+r*12288);e.take=1;e.keep=1;e.trip(22528,28672,338345512,338351280,338351272,336664416,336664368,338417824,336597912,336671344,338954200,338959960);
-e.take=1;e.keep=1;e.hh.SetGlobalBuffer((__gm__ float*)in45+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in46+r*12288);e.oh.SetGlobalBuffer((__gm__ float*)out41+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out42+r*12288);e.direct4<false>(268928032,22528,338424112,338423584,134710304,134722592,28672);
-e.take=1;e.keep=0;e.hh.SetGlobalBuffer((__gm__ float*)in47+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in48+r*12288);e.oh.SetGlobalBuffer((__gm__ float*)out43+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out44+r*12288);e.direct4<false>(268952608,28672,338454592,338454064,134734880,134747168,22528);
+e.externalH=true;e.cheapA=true;e.pre0=339431752;e.cheapB=false;e.pre1=339466232;e.layerB=false;
+e.prefB.SetGlobalBuffer((__gm__ float*)in43+r*12288);e.pref.SetGlobalBuffer((__gm__ float*)in41+r*12288);e.take=1;e.keep=1;e.trip(28672,22528,338206240,338212008,338212000,336524072,336524024,338278552,336457568,336531000,0,0);
+e.take=1;e.keep=1;e.hh.SetGlobalBuffer((__gm__ float*)in41+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in42+r*12288);e.oh.SetGlobalBuffer((__gm__ float*)out37+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out38+r*12288);e.direct4<false,false,true,true,false>(268878880,28672,338284840,338284312,134661152,134673440,22528);
+e.take=1;e.keep=1;e.hh.SetGlobalBuffer((__gm__ float*)in43+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in44+r*12288);e.oh.SetGlobalBuffer((__gm__ float*)out39+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out40+r*12288);e.direct4<false,false,true,true,false>(268903456,22528,338315320,338314792,134685728,134698016,28672);
+e.externalH=true;e.cheapA=true;e.pre0=339500712;e.cheapB=false;e.pre1=339535192;e.layerB=false;
+e.prefB.SetGlobalBuffer((__gm__ float*)in47+r*12288);e.pref.SetGlobalBuffer((__gm__ float*)in45+r*12288);e.take=1;e.keep=1;e.trip(22528,28672,338345512,338351280,338351272,336664416,336664368,338417824,336597912,336671344,0,0);
+e.take=1;e.keep=1;e.hh.SetGlobalBuffer((__gm__ float*)in45+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in46+r*12288);e.oh.SetGlobalBuffer((__gm__ float*)out41+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out42+r*12288);e.direct4<false,false,true,true,false>(268928032,22528,338424112,338423584,134710304,134722592,28672);
+e.take=1;e.keep=0;e.hh.SetGlobalBuffer((__gm__ float*)in47+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in48+r*12288);e.oh.SetGlobalBuffer((__gm__ float*)out43+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out44+r*12288);e.direct4<false,false,true,true,false>(268952608,28672,338454592,338454064,134734880,134747168,22528);
 e.ci.SetGlobalBuffer((__gm__ float*)in32+r*24576);e.co.SetGlobalBuffer((__gm__ float*)out28+r*24576);
 e.args[0]=134538272;
 e.args[1]=268756000;
 e.args[4]=22528;
 e.dense<5>(22528,28672,336732352,336738112,338917336);
-e.externalH=true;e.pre0=338563384;e.pre1=338593864;e.layerB=false;
-e.pref.SetGlobalBuffer((__gm__ float*)in49+r*12288);e.take=1;e.keep=1;e.trip(28672,22528,338484784,338490552,338490544,336810568,336810520,338557096,336744064,336817496,338965720,338971480);
-e.take=1;e.keep=1;e.hh.SetGlobalBuffer((__gm__ float*)in49+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in50+r*12288);e.oh.SetGlobalBuffer((__gm__ float*)out45+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out46+r*12288);e.direct4<false>(268977184,28672,338563384,338562856,134759456,134771744,22528);
-e.take=1;e.keep=1;e.hh.SetGlobalBuffer((__gm__ float*)in51+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in52+r*12288);e.oh.SetGlobalBuffer((__gm__ float*)out47+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out48+r*12288);e.direct4<false>(269001760,22528,338593864,338593336,134784032,134796320,28672);
-e.externalH=true;e.pre0=338702656;e.pre1=338733136;e.layerB=false;
-e.pref.SetGlobalBuffer((__gm__ float*)in53+r*12288);e.take=1;e.keep=1;e.trip(22528,28672,338624056,338629824,338629816,336950912,336950864,338696368,336884408,336957840,338977240,338983000);
-e.take=1;e.keep=1;e.hh.SetGlobalBuffer((__gm__ float*)in53+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in54+r*12288);e.oh.SetGlobalBuffer((__gm__ float*)out49+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out50+r*12288);e.direct4<false>(269026336,22528,338702656,338702128,134808608,134820896,28672);
-e.take=1;e.keep=0;e.hh.SetGlobalBuffer((__gm__ float*)in55+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in56+r*12288);e.oh.SetGlobalBuffer((__gm__ float*)out51+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out52+r*12288);e.direct4<false>(269050912,28672,338733136,338732608,134833184,134845472,22528);
+e.externalH=true;e.cheapA=true;e.pre0=339569672;e.cheapB=true;e.pre1=339604152;e.layerB=false;
+e.prefB.SetGlobalBuffer((__gm__ float*)in51+r*12288);e.pref.SetGlobalBuffer((__gm__ float*)in49+r*12288);e.take=1;e.keep=1;e.trip(28672,22528,338484784,338490552,338490544,336810568,336810520,338557096,336744064,336817496,0,338971480);
+e.take=1;e.keep=1;e.hh.SetGlobalBuffer((__gm__ float*)in49+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in50+r*12288);e.oh.SetGlobalBuffer((__gm__ float*)out45+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out46+r*12288);e.direct4<false,false,true,true,false>(268977184,28672,338563384,338562856,134759456,134771744,22528);
+e.take=1;e.keep=1;e.hh.SetGlobalBuffer((__gm__ float*)in51+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in52+r*12288);e.oh.SetGlobalBuffer((__gm__ float*)out47+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out48+r*12288);e.direct4<false,false,true,true,false>(269001760,22528,338593864,338593336,134784032,134796320,28672);
+e.externalH=true;e.cheapA=true;e.pre0=339638632;e.cheapB=true;e.pre1=339673112;e.layerB=false;
+e.prefB.SetGlobalBuffer((__gm__ float*)in55+r*12288);e.pref.SetGlobalBuffer((__gm__ float*)in53+r*12288);e.take=1;e.keep=1;e.trip(22528,28672,338624056,338629824,338629816,336950912,336950864,338696368,336884408,336957840,0,0);
+e.take=1;e.keep=1;e.hh.SetGlobalBuffer((__gm__ float*)in53+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in54+r*12288);e.oh.SetGlobalBuffer((__gm__ float*)out49+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out50+r*12288);e.direct4<false,false,true,true,false>(269026336,22528,338702656,338702128,134808608,134820896,28672);
+e.take=1;e.keep=0;e.hh.SetGlobalBuffer((__gm__ float*)in55+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in56+r*12288);e.oh.SetGlobalBuffer((__gm__ float*)out51+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out52+r*12288);e.direct4<false,false,true,true,false>(269050912,28672,338733136,338732608,134833184,134845472,22528);
 e.direct9(28672,22528,10240,6144);
 e.dense<1>(6144,28672,337018848,335691864,338923096);
-e.args[0]=6144;
-e.args[1]=0;
-e.dense<2>(0,22528,337020000,337022304,338924248);
-e.args[0]=6144;
-e.args[1]=16384;
-e.dense<2>(6144,22528,337020000,337022304,338924248);
-e.externalH=true;e.pre0=338841928;e.pre1=338872408;e.layerB=false;
-e.pref.SetGlobalBuffer((__gm__ float*)in37+r*12288);e.take=0;e.keep=1;e.trip(12288,0,338763328,338769096,338769088,337094760,337094712,338835640,337028256,337101688,338988760,338994520);
-e.take=1;e.keep=1;e.hh.SetGlobalBuffer((__gm__ float*)in37+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in38+r*12288);e.direct4<false>(43008,12288,338841928,338841400,134612000,134624288,6144);
+e.pair239(6144,22528,337020000,337022304,338924248);
+e.externalH=true;e.cheapA=true;e.pre0=339707592;e.cheapB=true;e.pre1=339742072;e.layerB=false;
+e.prefB.SetGlobalBuffer((__gm__ float*)in39+r*12288);e.pref.SetGlobalBuffer((__gm__ float*)in37+r*12288);e.take=1;e.keep=1;e.trip(12288,0,338763328,338769096,338769088,337094760,337094712,338835640,337028256,337101688,0,0);
+e.take=1;e.keep=1;e.hh.SetGlobalBuffer((__gm__ float*)in37+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in38+r*12288);e.direct4<false,false,true,false,false>(43008,12288,338841928,338841400,134612000,134624288,6144);
 e.slotIndex++;
-e.take=1;e.keep=0;e.hh.SetGlobalBuffer((__gm__ float*)in39+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in40+r*12288);e.direct4<false>(79872,6144,338872408,338871880,134636576,134648864,0);
+e.take=1;e.keep=0;e.hh.SetGlobalBuffer((__gm__ float*)in39+r*12288);e.cc.SetGlobalBuffer((__gm__ float*)in40+r*12288);e.direct4<false,false,true,false,false>(79872,6144,338872408,338871880,134636576,134648864,0);
 e.slotIndex--;
-e.externalH=false;e.pre0=338841928;e.pre1=338872408;e.layerB=false;
-e.take=0;e.keep=1;e.trip(0,6144,338763328,338769096,338769088,337094760,337094712,338835640,337028256,337101688,338988760,338994520);
-e.take=1;e.keep=1;e.oh.SetGlobalBuffer((__gm__ float*)out33+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out34+r*12288);e.direct4<false>(268829728,0,338841928,338841400,43008,18432,12288);
-e.take=1;e.keep=0;e.oh.SetGlobalBuffer((__gm__ float*)out35+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out36+r*12288);e.direct4<false>(268854304,12288,338872408,338871880,79872,61440,6144);
+e.externalH=false;e.cheapA=true;e.pre0=339707592;e.cheapB=true;e.pre1=339742072;e.layerB=false;
+e.take=0;e.keep=1;e.trip(0,6144,338763328,338769096,338769088,337094760,337094712,338835640,337028256,337101688,0,0);
+e.take=1;e.keep=1;e.oh.SetGlobalBuffer((__gm__ float*)out33+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out34+r*12288);e.direct4<false,false,false,true,false>(268829728,0,338841928,338841400,43008,18432,12288);
+e.take=1;e.keep=0;e.oh.SetGlobalBuffer((__gm__ float*)out35+r*12288);e.oc.SetGlobalBuffer((__gm__ float*)out36+r*12288);e.direct4<false,false,false,true,false>(268854304,12288,338872408,338871880,79872,61440,6144);
 e.geluBands();
 e.projectBands();
 e.feed=1;
-e.direct10(12288,24576,337226488,337238776);
+e.mulkind=4;e.direct10(12288,24576,337226488,337238776);e.mulkind=0;
 e.shape<256,48,48,0,8,0,1,0,0>(12288,12288,337251064,337252216);
 e.feed=0;
 e.shape<256,48,48,0,0,0,3,0,0>(36864,24576,337252264,337253416);
@@ -711,10 +713,10 @@ e.args[2]=269087776;
 e.left=12288;e.right=24576;
 e.tailConv<false>(24576,337366472,337369928,338905816);
 e.finishMask(1,12288);SYNC;
-        
-        
-        
-        
+
+
+
+
         e.channels(out53,r,640032,true);
     }
 }

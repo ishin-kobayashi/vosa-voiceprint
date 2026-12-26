@@ -33,7 +33,7 @@ def weights(net, entry):
         run("fold35.py", root / "plan/w.bin", root / "folded.bin")
         run("pack95.py")
         plan = np.fromfile(root / "w.bin", dtype="<i4")
-    if plan.size != 3475472 or hashlib.sha256(plan[:2232].tobytes()).hexdigest() != (
+    if plan.size != 4353840 or hashlib.sha256(plan[:2232].tobytes()).hexdigest() != (
             "d94a8aac0df41ece4c1800970b83fe390aa8d85e751b081df5c660e7017b3604"):
         raise ValueError("Unexpected SpatialNet weight layout")
     return numpy_helper.from_array(plan, "plan")
@@ -44,7 +44,7 @@ def export_mega(net, entry, batch, path):
     abi = json.loads((HERE / "abi.json").read_text())
     tensors = [h.make_tensor_value_info(name, onnx.TensorProto.FLOAT, [batch, *dims])
                for name, dims in abi]
-    node = h.make_node("VosaStable", [v.name for v in tensors[:58]] + ["plan"],
+    node = h.make_node("VosaMiddle", [v.name for v in tensors[:58]] + ["plan"],
                        [v.name for v in tensors[58:]], name="SpatialNetMega", domain="vosa")
     graph = h.make_graph([node], "SpatialNet", tensors[:58], tensors[58:], [weights(net, entry)])
     model = h.make_model(graph, ir_version=9,
@@ -62,8 +62,8 @@ if __name__ == "__main__":
     parser.add_argument("--output-dir", type=Path, default=Path("models"))
     args = parser.parse_args()
     batch = args.batch_size
-    if not 1 <= batch <= 128:
-        parser.error("batch must be in [1,128]")
+    if not 1 <= batch <= 160:
+        parser.error("batch must be in [1,160]")
     out = args.output_dir.resolve()
     out.mkdir(parents=True, exist_ok=True)
     root = args.model_root.resolve(strict=True)

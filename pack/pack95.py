@@ -36,6 +36,7 @@ def mat(r):
  _,_,_,addr,m,k,n,b=r
  return rw[addr-W:addr-W+k*n].reshape(k,n).copy(),rw[b-W:b-W+n].copy()
 ids=[i for i,r in enumerate(ops) if r[0]==2 and r[6]==48]
+gates={}
 idx=iter(ids)
 for row in rows:
  t=row[0]
@@ -54,6 +55,7 @@ for row in rows:
     A[:48]*=gamma[:,None]
     if t==22:
         scale=np.repeat(np.array([-1,-1,-2,-1],dtype='f'),96)
+        gates[int(row[3])] = (packed(A*scale,192), b*scale)
         ratio,shift=calibrate(A,b,scale)
         if 'power' in sys.argv:scale*=ratio*np.repeat(np.array([1/32,1/32,1/32,1/16],dtype='f'),96)*np.float32(0.5**.5)
         put(row[4]+96,b*scale+shift+(np.float32(.5**.5) if 'power' in sys.argv else 0))
@@ -133,3 +135,6 @@ for addr in [337362968,337306632,337330184,337333688,337251064,337252264,3373371
 save()
 
 assert file.stat().st_size==13901888
+
+from middle import extend
+extend(gates, ops, rw, rows)

@@ -1,0 +1,13 @@
+build*/
+models/
+*.onnx
+*.mindir
+*.bin
+*.tar
+*.log
+*.o
+*.so
+__pycache__/
+kernel_meta/
+direct
+stream33.asc

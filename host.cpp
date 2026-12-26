@@ -1,5 +1,5 @@
 
-#include "../op_kernel/vosa_stable_tiling.h"
+#include "../op_kernel/vosa_middle_tiling.h"
 #include "register/op_def_registry.h"
 
 
@@ -7,10 +7,10 @@ namespace optiling {
 static ge::graphStatus TilingFunc(gert::TilingContext* context)
 {
 
-  VosaStableTilingData *tiling = context->GetTilingData<VosaStableTilingData>();
+  VosaMiddleTilingData *tiling = context->GetTilingData<VosaMiddleTilingData>();
   if(!tiling) return ge::GRAPH_FAILED;
   auto b=context->GetInputShape(0)->GetStorageShape().GetDim(0);
-  if(b<1 || b>128) return ge::GRAPH_FAILED;
+  if(b<1 || b>160) return ge::GRAPH_FAILED;
   const int dims[58][4]={
     {4,2,2,257},
     {4,2,2,257},
@@ -77,7 +77,7 @@ static ge::graphStatus TilingFunc(gert::TilingContext* context)
     for(int j=1;j<dims[i][0];j++) if(x.GetDim(j)!=dims[i][j]) return ge::GRAPH_FAILED;
   }
   auto &p=context->GetInputShape(58)->GetStorageShape();
-  if(p.GetDimNum()!=1 || p.GetDim(0)!=3475472) return ge::GRAPH_FAILED;
+  if(p.GetDimNum()!=1 || p.GetDim(0)!=4353840) return ge::GRAPH_FAILED;
   tiling->size=b;
   context->SetBlockDim(8);
   context->GetWorkspaceSizes(1)[0]=8*1689920*4+16777216;
@@ -99,9 +99,9 @@ static ge::graphStatus InferDataType(gert::InferDataTypeContext *context){
 }
 }
 namespace ops {
-class VosaStable : public OpDef {
+class VosaMiddle : public OpDef {
 public:
-    explicit VosaStable(const char* name) : OpDef(name){
+    explicit VosaMiddle(const char* name) : OpDef(name){
         for(int i=0;i<58;i++)
             this->Input(("in"+std::to_string(i)).c_str()).ParamType(REQUIRED)
               .DataType({ge::DT_FLOAT}).Format({ge::FORMAT_ND}).UnknownShapeFormat({ge::FORMAT_ND});
@@ -119,5 +119,5 @@ public:
     }
 };
 
-OP_ADD(VosaStable);
+OP_ADD(VosaMiddle);
 }

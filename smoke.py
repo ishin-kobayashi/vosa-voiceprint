@@ -1,4 +1,4 @@
-"""Run from this directory: python smoke.py models/vosa128.mindir"""
+"""Run from this directory: python smoke.py models/vosa144.mindir"""
 import json
 import sys
 from pathlib import Path

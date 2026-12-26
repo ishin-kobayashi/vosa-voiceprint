@@ -1,6 +1,6 @@
 [
  {
-  "op": "VosaStable",
+  "op": "VosaMiddle",
   "input_desc": [
    {
     "name": "in0",

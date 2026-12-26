@@ -1,22 +1,18 @@
-# SpatialNet 原生接口实验版 · VosaStable
+# SpatialNet 中间版 VosaMiddle
 
-本分支保留原始 58 入、54 出接口。请用 VosaStable 重新导出和转换。详见[性能报告与复现步骤](perf98.md)。
+本分支从项目实验 v244_31 提取，独立使用 OPP vendor `vosamiddle`。与后续 160 路实验隔离。原始 58 个输入和 54 个输出均为 FP32。每路每次 2 帧，每个静态 batch 启动一次融合内核。5 个外部输入分别上传，53 个状态张量在设备双缓冲，音频返回主机。请求应固定绑定到同一槽位。新会话开始前调用 Stream.reset() 重置整批状态。
 
-## 1. 编译安装
+## 构建与导出
 
-实测 Linux aarch64，CANN 9.2.1，MindSpore Lite 2.11.0 Ascend 版。需要 310P 开发工具链、msopgen、CMake、g++。先加载本机 CANN 环境，确保 ASCEND_HOME_PATH、ASCEND_OPP_PATH 指向同一套安装。转换期间建议至少提供 4 GiB 可用内存。
+实测 Linux aarch64、310P3、CANN 9.2.1、MindSpore Lite 2.11.0 Ascend、Python 3.12、PyTorch CPU、NumPy 和 ONNX。先加载 CANN 环境，准备 msopgen、CMake、g++、bisheng，安装与 SDK 匹配的 mindspore_lite 及原模型依赖。转换建议预留至少 4 GiB 可用内存。以下命令在分支根目录执行。
 
 ```bash
 bash build.sh
 bash build/build_out/custom_opp_*.run --quiet
-ls "$ASCEND_OPP_PATH/vendors/vosastable"
+ls "$ASCEND_OPP_PATH/vendors/vosamiddle"
 ```
 
-build.sh 调用 msopgen 生成工程，注入 host.cpp、kernel/ 和 ONNX 注册。默认目录已存在时用 `bash build.sh build2` 并改用新目录中的安装包。安装需有 OPP 写权限，已有 vosastable 会被升级。该名称可与 vosar95 共存。
-
-## 2. 导出
-
-实测 Python 3.12、PyTorch 2.10.0+cpu、NumPy 1.26.4、ONNX 1.17.0。另备原模型依赖和可信权重，MODEL_ROOT 目录包含以下文件。
+安装需要 OPP 写权限。已有同名 vendor 会升级。重复构建请指定空闲目录，如 `bash build.sh build2`，并使用对应目录下的安装包。原模型根目录应包含下列文件和模块。
 
 ```text
 logger.py
@@ -27,52 +23,46 @@ saved_model/CompressedoSpatialNetLSTMMappingBandSplit6CFB_pnr_v6v3v3_0422/epoch9
 
 ```bash
 export MODEL_ROOT=/path/to/voiceprint_denoising
-export TORCH_DEVICE_BACKEND_AUTOLOAD=0 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
-# 可选，走原始全 FP32 导出
-python3 export.py "$MODEL_ROOT" --batch-size 1 --output-dir original
-# 单节点融合，batch 固定在 1–128 之间
-python3 export.py "$MODEL_ROOT" --mega-kernel --batch-size 128
-```
-
-开关开启后调用原模型的 build_hfdual_model 加载权重。pack/ 仅在导出阶段整理固定权重与计算计划，生成 ONNX 的 int32 initializer。它不占运行时输入。请勿改动该常量的数据类型或对其量化。导出文件含真实权重，需自行保管。
-
-## 3. 直接转换
-
-```bash
 export LITE=/path/to/unpacked-mindspore-lite-sdk
-bash convert.sh models/vosa128.onnx
+export TORCH_DEVICE_BACKEND_AUTOLOAD=0 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+for b in 144 160; do
+  python3 export.py "$MODEL_ROOT" --mega-kernel --batch-size "$b"
+  bash convert.sh "models/vosa$b.onnx"
+  python3 smoke.py "models/vosa$b.mindir"
+done
+# 关闭融合，调用原脚本的 FP32 导出
+python3 export.py "$MODEL_ROOT" --batch-size 1 --output-dir original
 ```
 
-LITE 根目录应有 tools/converter 和 runtime。脚本临时编译 parser.cpp，在 Lite 注册 VosaStable 节点、输入输出端口和形状推导，通过 `converter_lite --fmk=ONNX --device=Ascend --saveType=MINDIR` 生成 models/vosa128.mindir。无需运行 ATC 或提供中间 OM 文件。Lite 在转换进程内调用 Ascend 后端编译。CANN 侧的 ONNX 注册本身无法替代 Lite 的节点解析器。转换完成后临时插件和配置自动清除。
+开启融合时从原模型 build_hfdual_model 加载可信权重。ONNX 的 plan 是含权重和计算计划的 INT32 常量，不能量化。模型和 plan.bin 含权重，须自行保管。转换脚本临时编译 Lite 解析插件，启用掩码优化并隔离缓存，直接调用 converter_lite 从 ONNX 生成 MindIR。无需单独执行 ATC。推理使用 predict.py 中的 mindspore_lite.Model.predict，运行时无需加载转换插件或另行编译直调程序。
 
-在 310P3、CANN 9.2.1 和 MindSpore Lite 2.11.0 上，脚本默认在转换进程中启用 `-O3` 和 AI Core 掩码优化，并隔离编译缓存。已有 VosaStable ONNX 可以直接重新转换，无需重新安装 OPP。输出仍为同名 `.mindir`，需要保留旧模型时请先备份。推理时无需设置编译变量。
-
-本版本 B64 可选用以下命令检查 MindIR 内嵌的设备代码。检查需要 Python 3 和 CANN 的 `llvm-objdump`，仅用于验证当前源码和工具链下实测的 1,760 条静态 MOVEMASK 指令。其他批次或版本的指令数可能不同，因此默认关闭计数检查。检查失败会返回非零状态，生成的文件仍在原路径。
+## 复验
 
 ```bash
-VOSA_VERIFY_MASK=1 bash convert.sh models/vosa64.onnx
+# 生成两个 128 路、各三步的参考集，约 2 GiB
+python3 reference.py "$MODEL_ROOT" refs
+for b in 144 160; do
+  taskset -c 0 python3 benchmark.py "models/vosa$b.mindir" --windows 300 --refs refs/real128 refs/hold128
+  bash direct.sh "$b" "models/vosa$b.onnx" refs/real128 refs/hold128
+done
 ```
 
-2.11.0 实测会打印找不到内置 OpAdapter 的警告，随后仍可通过自定义算子路径完成转换。请以退出状态、CONVERT RESULT SUCCESS 和实际推理为准。不要额外指定 outputDataFormat，实测强制覆盖会使多输出形状推导失败。
+taskset 指定主机 CPU，NPU 始终使用卡 0。直调脚本从对应 ONNX 取出常量，替换同源内核的 tiling 入口，独立编译并串行测试。默认 1,000 个窗口，可设置 WINDOWS。Lite 省略 --refs 时仅用固定随机请求测速。参考数据由真实权重、固定随机声谱与声纹生成，不代表生产录音。取第一组 128 路和第二组前 16 或 32 路，Lite 还会交换两组顺序。精度逐路逐张量对照原生 PyTorch FP32，连续 3 步，要求 MSE < 1e-5 且余弦 > 0.99999。计时阶段循环输入并持续更新状态，未做千步精度对照。
 
-## 4. 在卡 0 上直接推理
+计时从请求组批到全部音频结果交付，含 H2D、执行、同步、D2H 及状态交换。不含网络、初始化、文件读取和离线精度计算。直调返回锁页内存视图，下一窗口开始前须消费完毕。Lite 返回主机音频副本。直调预热 8 次，Lite 预热 16 次。
 
-推理机准备匹配的驱动、CANN 运行环境、mindspore_lite 和 NumPy。单独使用 MindIR 即可调用标准 API。下面的示例把状态留在设备上。验证脚本另需 predict.py、smoke.py、abi.json。
+## 卡 0 实测
 
-```bash
-python3 smoke.py models/vosa128.mindir
-```
+以下为端到端毫秒数。直调默认按 8 + 80 + 剩余路数组批，Lite 单次调用整批 MindIR。两条路径独立计时。
 
-```python
-import numpy as np
-from predict import Stream
+|路径|路数|中位数|P99|最大|19.5 ms 内完成|
+|---|---:|---:|---:|---:|---:|
+|直调|144|18.1800|18.6809|19.6314|997/1000|
+|直调，两组参考集交换|144|18.2067|22.1389|24.2589|939/1000|
+|直调|160|20.1840|25.9348|28.4738|0/1000|
+|Lite Python|144|20.4924|23.3811|25.6747|0/300|
+|Lite Python|160|22.8717|28.2702|29.4582|0/300|
 
-stream = Stream("models/vosa128.mindir")
-rng = np.random.default_rng(42)
-emb = rng.standard_normal((128, 128, 1, 1), dtype=np.float32)
-frames = [rng.standard_normal((128, 2, 2, 257), dtype=np.float32) for _ in range(4)]
-audio = stream.predict(*frames, emb)
-assert audio.shape == (128, 2, 2, 256)
-```
+Lite 两个 batch 的音频最大 MSE 为 7.80e-8，最低余弦 0.9999923595。状态最大 MSE 为 3.36e-7（向上取整），最低余弦 0.99999918（向下取整）。精度均通过。
 
-模型本身有 58 个输入和 54 个输出，均为独立 FP32 张量。abi.json 按顺序记录输入和输出名称以及去掉 batch 后的形状。四个频谱按原始 ONNX 位置 x_his12、x_his8、x_his4、x_cur 传入，然后是 emb 和 53 个独立状态。输出为 out1st 和 53 个更新状态。用自己的调度时，将上一轮 outputs[1:] 依次作为本轮 inputs[5:]，不要改变路的顺序。首轮初始化见 Stream.reset。预分配输出时将音频和状态都分配在卡上；仅需音频时只取回 out1st。Stream 是可选的 Python 示例，内部直接调用 model.predict，状态张量在两组缓冲中轮换。kernel/native_io.h 在同一次模型内核启动中处理内部布局转换。
+144 路直调首轮 P99 低于预算，仍有长尾。直调固定主机 CPU 1 时为 953/1000，固定 CPU 0 且切为 8+136 时为 912/1000。Lite 双线程 16+128 试验使用随机请求，中位数 20.09 ms，未采用。请勿将直调成绩套用到 Lite，或将单次测试视为逐窗口时延保证。
