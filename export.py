@@ -44,8 +44,8 @@ def export_mega(net, entry, batch, path):
     abi = json.loads((HERE / "abi.json").read_text())
     tensors = [h.make_tensor_value_info(name, onnx.TensorProto.FLOAT, [batch, *dims])
                for name, dims in abi]
-    node = h.make_node("VosaMiddle", [v.name for v in tensors[:58]] + ["plan"],
-                       [v.name for v in tensors[58:]], name="SpatialNetMega", domain="vosa")
+    node = h.make_node("SpatialNetFusion", [v.name for v in tensors[:58]] + ["plan"],
+                       [v.name for v in tensors[58:]], name="SpatialNetFusion", domain="vosa")
     graph = h.make_graph([node], "SpatialNet", tensors[:58], tensors[58:], [weights(net, entry)])
     model = h.make_model(graph, ir_version=9,
                          opset_imports=[h.make_opsetid("", 17), h.make_opsetid("vosa", 1)])

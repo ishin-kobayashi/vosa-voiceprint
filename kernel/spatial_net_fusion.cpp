@@ -1,4 +1,4 @@
-#include "vosa_middle_tiling.h"
+#include "spatial_net_fusion_tiling.h"
 #include "kernel_operator.h"
 using namespace AscendC;
 using G=GlobalTensor<float>;
@@ -379,7 +379,7 @@ __aicore__ __attribute__((noinline)) void split(){
     }
     #include "native_io.h"
 };
-extern "C" __global__ __aicore__ void vosa_middle(
+extern "C" __global__ __aicore__ void spatial_net_fusion(
     GM_ADDR in0,
     GM_ADDR in1,
     GM_ADDR in2,
@@ -495,7 +495,7 @@ extern "C" __global__ __aicore__ void vosa_middle(
     GM_ADDR out53,
     GM_ADDR workspace,
     GM_ADDR tiling){
-    REGISTER_TILING_DEFAULT(VosaMiddleTilingData);
+    REGISTER_TILING_DEFAULT(SpatialNetFusionTilingData);
     GET_TILING_DATA(data, tiling);
     Engine e;
     e.base[0]=(__gm__ float*)GetUserWorkspace(workspace)+GetBlockIdx()*1689920;

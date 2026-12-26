@@ -1,4 +1,4 @@
-"""Build VosaMiddle constants from the FP32 graph and the shared layout."""
+"""Build SpatialNetFusion constants from the FP32 graph and the shared layout."""
 import numpy as np
 
 W = 5 << 26
@@ -17,7 +17,7 @@ def digits(values):
 
 
 def recurrent(index, weight, bias, projection, offset):
-    # Gate order matches the 22 prefetch addresses in vosa_middle.cpp.
+    # Gate order matches the 22 prefetch addresses in spatial_net_fusion.cpp.
     n_if = 64 if index in (0, 10, 11, 13, 15) else 32
     n_go = 64 if index in (0, 10) else 32
     cols = digits(bias)

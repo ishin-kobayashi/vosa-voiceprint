@@ -1,6 +1,6 @@
-# SpatialNet 中间版 VosaMiddle
+# SpatialNet 中间版 SpatialNetFusion
 
-本分支从项目实验 v244_31 提取，独立使用 OPP vendor `vosamiddle`。与后续 160 路实验隔离。原始 58 个输入和 54 个输出均为 FP32。每路每次 2 帧，每个静态 batch 启动一次融合内核。5 个外部输入分别上传，53 个状态张量在设备双缓冲，音频返回主机。请求应固定绑定到同一槽位。新会话开始前调用 Stream.reset() 重置整批状态。
+本分支从项目实验 v244_31 提取，独立使用 OPP vendor `spatialnetfusion`。ONNX 和 CANN 算子类型及直调内核名统一为 `SpatialNetFusion`，msopgen 工程入口为 `spatial_net_fusion`。切换时请重新安装 OPP、导出 ONNX 并转换 MindIR。旧模型保留原名称。与后续 160 路实验隔离。原始 58 个输入和 54 个输出均为 FP32。每路每次 2 帧，每个静态 batch 启动一次融合内核。5 个外部输入分别上传，53 个状态张量在设备双缓冲，音频返回主机。请求应固定绑定到同一槽位。新会话开始前调用 Stream.reset() 重置整批状态。
 
 ## 构建与导出
 
@@ -9,7 +9,7 @@
 ```bash
 bash build.sh
 bash build/build_out/custom_opp_*.run --quiet
-ls "$ASCEND_OPP_PATH/vendors/vosamiddle"
+ls "$ASCEND_OPP_PATH/vendors/spatialnetfusion"
 ```
 
 安装需要 OPP 写权限。已有同名 vendor 会升级。重复构建请指定空闲目录，如 `bash build.sh build2`，并使用对应目录下的安装包。原模型根目录应包含下列文件和模块。

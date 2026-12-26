@@ -1,5 +1,5 @@
 
-#include "../op_kernel/vosa_middle_tiling.h"
+#include "../op_kernel/spatial_net_fusion_tiling.h"
 #include "register/op_def_registry.h"
 
 
@@ -7,7 +7,7 @@ namespace optiling {
 static ge::graphStatus TilingFunc(gert::TilingContext* context)
 {
 
-  VosaMiddleTilingData *tiling = context->GetTilingData<VosaMiddleTilingData>();
+  SpatialNetFusionTilingData *tiling = context->GetTilingData<SpatialNetFusionTilingData>();
   if(!tiling) return ge::GRAPH_FAILED;
   auto b=context->GetInputShape(0)->GetStorageShape().GetDim(0);
   if(b<1 || b>160) return ge::GRAPH_FAILED;
@@ -99,9 +99,9 @@ static ge::graphStatus InferDataType(gert::InferDataTypeContext *context){
 }
 }
 namespace ops {
-class VosaMiddle : public OpDef {
+class SpatialNetFusion : public OpDef {
 public:
-    explicit VosaMiddle(const char* name) : OpDef(name){
+    explicit SpatialNetFusion(const char* name) : OpDef(name){
         for(int i=0;i<58;i++)
             this->Input(("in"+std::to_string(i)).c_str()).ParamType(REQUIRED)
               .DataType({ge::DT_FLOAT}).Format({ge::FORMAT_ND}).UnknownShapeFormat({ge::FORMAT_ND});
@@ -119,5 +119,5 @@ public:
     }
 };
 
-OP_ADD(VosaMiddle);
+OP_ADD(SpatialNetFusion);
 }

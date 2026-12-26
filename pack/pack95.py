@@ -136,5 +136,5 @@ save()
 
 assert file.stat().st_size==13901888
 
-from middle import extend
+from spatial_net_fusion import extend
 extend(gates, ops, rw, rows)
